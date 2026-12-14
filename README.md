@@ -1,4 +1,4 @@
-# Lunina — surreal horror 2D prototype (Unity 2022.2.23f1, URP 2D)
+# Lunina — 2D stealth horror (Unity 2022.2.23f1, URP 2D)
 
 ```
 Lunina games/
@@ -7,9 +7,25 @@ Lunina games/
 ```
 See `source/README.md` for the asset pipeline and `source/docs/GDD.md` for the design.
 
+## Практика
+
+[Монтаж на 5 минут, речь трёх участников и план проверки](source/docs/Practice.md) · [Черновик аттестационного листа](source/docs/Attestation-draft.docx)
+
+Открывайте папку **Game**. Запуск из MainMenu. В меню «Главы» доступны уже достигнутые уровни. При повторном входе глава начинается сначала. Для сборки в редакторе используйте **Lunina → Build Windows x64**. Запускать Game/Builds/Windows/Lunina.exe вместе со всеми файлами из той же папки. Для обычного запуска пересоздавать сцены не требуется.
+
+| Глава | Что продемонстрировать |
+|---|---|
+| Банк | Подбор добычи, взлом удержанием, шумный бег, отвлечение охраны броском, закрытый до выполнения цели выход |
+| Подворотни | Обход луж, слежение прожекторов, тревога и поиск укрытия, сбор трёх мешков |
+| Подземелье | Поиск ключа, погоня Хранителя, повтор главы при поражении |
+| Лестница | Прыжки разной высоты, движущиеся платформы, уклонение от кирпичей, четыре монеты из пяти |
+| Олимп | Уклонение от трёх видов атак и ответные удары, три фазы босса |
+
+Приманка летит в последнем направлении движения до первой стены. Шкала тревоги показывает максимальную настороженность врагов и прожекторов. Кадры StoryCamera привязаны к порядку реплик в source/dialogue/narrative.csv. Если меняете количество строк, обновите планы в StoryCamera.cs. PixelArt.cs оформляет предметы и поверхности при загрузке, поэтому вид в режиме редактирования и старые превью отличаются от Play Mode.
+
 ## Run it
 1. Open `Game/` in Unity Hub with **2022.2.23f1**.
-2. Open `Assets/Scenes/MainMenu.unity` and press **Play** (ИГРАТЬ / НАСТРОЙКИ / МАГАЗИН / ВЫХОД). You can also start directly in
+2. Open `Assets/Scenes/MainMenu.unity` and press **Play** (ИГРАТЬ / НАСТРОЙКИ / ГЛАВЫ / ВЫХОД). You can also start directly in
    `BankHeist`, `Alleys`, `Dungeon`, `Stairs` or `MountOlympus`: the GameManager boots itself and starts the mission for whichever scene is open.
 
 Chapters: 1 Ограбление (bank) → 2 Подворотни (rain, searchlights) → 3 Подземелье → 4 Шепчущая лестница (platforming) → 5 Олимп (boss).
@@ -20,9 +36,11 @@ The full design document is `source/docs/Lunina_GDD.docx`; sound sources are lis
 | Action | Keyboard / mouse | Gamepad |
 |---|---|---|
 | Move | WASD / arrows | Left stick |
+| Lure in facing direction (8 s cooldown) | Q | RB |
+| Skip story camera | Space | A / South |
 | Sprint (noisy) | Left Shift | LB |
 | Interact (hold on the vault) | E | Y / North |
-| Jump (boss arena) | Space | A / South |
+| Jump (stairs and boss) | Space | A / South |
 | Attack (boss arena) | J / left mouse | X / West |
 | Pause (settings inside) | Esc | Start |
 

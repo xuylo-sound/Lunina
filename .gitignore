@@ -21,3 +21,6 @@ Game/.vscode/
 .DS_Store
 Thumbs.db
 desktop.ini
+
+Game/.vsconfig
+Game/*results*.xml
