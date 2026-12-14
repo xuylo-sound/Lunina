@@ -13,7 +13,7 @@ namespace Lunina.UI
     /// <summary>
     /// Minimal gameplay HUD driven entirely by EventBus events: objective counter,
     /// interaction prompt (with hold progress) and player health. Also the presentation beats:
-    /// the chapter title card when a level starts, a punch on objective progress, the
+    /// the chapter title card when a level starts, a flash on objective progress, the
     /// "ЦЕЛЬ ВЫПОЛНЕНА" banner, and a shake + red flash on the health pips when hurt.
     /// </summary>
     public sealed class HudUI : MonoBehaviour
@@ -68,7 +68,7 @@ namespace Lunina.UI
         private CanvasGroup _bannerGroup;
         private Text _banner;
 
-        private Coroutine _titleRoutine, _bannerRoutine, _objectivePunch, _healthShake;
+        private Coroutine _titleRoutine, _bannerRoutine, _objectiveFlash, _healthShake;
         private int _lastObjective = -1;
         private int _lastHealth = int.MaxValue;
         private bool _objectiveDone;
@@ -80,13 +80,14 @@ namespace Lunina.UI
             var canvas = _hud.transform;
 
             _plate = UiFactory.CreateImage("Objective plate", canvas, new Color(.02f,.025f,.06f,.81f),
-                new Vector2(0,1), new Vector2(0,1), new Vector2(20,-118), new Vector2(470,-19));
+                new Vector2(0,1), new Vector2(0,1), new Vector2(20,-118), new Vector2(522,-19));
             UiFactory.CreateImage("Copper",_plate.transform,Gold,Vector2.zero, new Vector2(.009f,1));
-            _objective = UiFactory.CreateText("Objective", canvas, 34, TextAnchor.UpperLeft, PaleColor,
-                new Vector2(0f, 1f), new Vector2(0, 1f), new Vector2(40f, -73f), new Vector2(458f, -27f));
-            _objective.resizeTextForBestFit = true;
-            _objective.resizeTextMinSize = 20;
-            _objective.resizeTextMaxSize = 34;
+            _objective = UiFactory.CreateText("Objective", canvas, 34, TextAnchor.MiddleLeft, PaleColor,
+                new Vector2(0f, 1f), new Vector2(0, 1f), new Vector2(40f, -72f), new Vector2(503f, -24f));
+            // Each row owns its own box.
+            _objective.horizontalOverflow = HorizontalWrapMode.Overflow;
+            _objective.verticalOverflow = VerticalWrapMode.Truncate;
+
             _health = UiFactory.CreateText("Health", canvas, 34, TextAnchor.UpperRight, HealthColor,
                 new Vector2(0.5f, 1f), new Vector2(1f, 1f), new Vector2(0f, -120f), new Vector2(-40f, -30f));
             _prompt = UiFactory.CreateText("Prompt", canvas, 32, TextAnchor.MiddleCenter, PaleColor,
@@ -97,7 +98,8 @@ namespace Lunina.UI
             _promptProgress = UiFactory.CreateImage("Fill", barBg.transform, PaleColor, Vector2.zero, new Vector2(0f, 1f));
 
             _lure = UiFactory.CreateText("Decoy", canvas, 25, TextAnchor.MiddleLeft, Gold,
-                new Vector2(0, 1), new Vector2(.48f, 1), new Vector2(40, -110), new Vector2(0, -70));
+                new Vector2(0, 1), new Vector2(0, 1), new Vector2(40, -112), new Vector2(503, -75));
+            _lure.verticalOverflow = VerticalWrapMode.Truncate;
             var meter = UiFactory.CreateImage("Alert", canvas, new Color(.22f, .19f, .25f, .95f),
                 new Vector2(.4f, .945f), new Vector2(.6f, .955f));
             _danger = UiFactory.CreateImage("Level", meter.transform, Gold, Vector2.zero, Vector2.up);
@@ -204,10 +206,16 @@ namespace Lunina.UI
         {
             _objective.text = e.Required > 0 ? $"{e.Label}: {e.Current}/{e.Required}" : e.Label;
 
+            // Measure once when the objective changes, including the final exit prompt.
+            _objective.fontSize = 34;
+            float width = _objective.preferredWidth;
+            if (width > 460f)
+                _objective.fontSize = Mathf.Max(16, Mathf.FloorToInt(34f * 460f / width));
+
             var complete = e.Required == 0 && !string.IsNullOrEmpty(e.Label);
             if (complete && !_objectiveDone && _lastObjective >= 0) ShowBanner("ЦЕЛЬ ВЫПОЛНЕНА");
             if (e.Current > _lastObjective && _lastObjective >= 0 || complete && !_objectiveDone && _lastObjective >= 0)
-                Restart(ref _objectivePunch, Punch(_objective, Gold, PaleColor));
+                Restart(ref _objectiveFlash, Flash(_objective, Gold, PaleColor));
 
             _objectiveDone = complete;
             _lastObjective = e.Required > 0 ? e.Current : int.MaxValue;
@@ -241,18 +249,14 @@ namespace Lunina.UI
             _bannerRoutine = null;
         }
 
-        /// <summary>Scale punch with a colour flash that fades back.</summary>
-        private static IEnumerator Punch(Text text, Color flash, Color rest)
+        /// <summary>Highlight progress without changing the label bounds.</summary>
+        private static IEnumerator Flash(Text text, Color flash, Color rest)
         {
-            var rt = text.rectTransform;
-            for (var t = 0f; t < 0.35f; t += Time.unscaledDeltaTime)
+            for (float t = 0; t < .45f; t += Time.unscaledDeltaTime)
             {
-                var k = t / 0.35f;
-                rt.localScale = Vector3.one * (1f + 0.25f * Mathf.Sin(k * Mathf.PI) * (1f - k));
-                text.color = Color.Lerp(flash, rest, k);
+                text.color = Color.Lerp(flash, rest, t / .45f);
                 yield return null;
             }
-            rt.localScale = Vector3.one;
             text.color = rest;
         }
 
