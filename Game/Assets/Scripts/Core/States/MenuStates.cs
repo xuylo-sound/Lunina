@@ -74,7 +74,7 @@ namespace Lunina.Core.States
         public override IEnumerator Enter()
         {
             Manager.Fader.CutToBlack();
-            Manager.Fader.ShowCaption(EndingText);
+            Manager.Fader.ShowCaption(Manager.PublicLine ? "ВСЕ НА СВЯЗИ" : EndingText);
             Manager.Audio.Play(Sfx.EndingPop);
 
             var start = Time.realtimeSinceStartup;

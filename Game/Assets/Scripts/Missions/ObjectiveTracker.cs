@@ -33,6 +33,16 @@ namespace Lunina.Missions
         {
             var wasComplete = IsComplete;
             Collected += e.Value;
+            if (gameObject.scene.name == SceneNames.Stairs && GameManager.Instance != null)
+            {
+                GameManager.Instance.StairCoins = Collected;
+                if (Collected == 5)
+                {
+                    AudioService.Instance?.PlayLineSignal(true);
+                    if (PlayerLocator.Current != null)
+                        VfxService.Popup("ОБЩАЯ ЛИНИЯ", PlayerLocator.Current.position, Color.cyan);
+                }
+            }
             Report();
             if (wasComplete || !IsComplete) return;
 
@@ -42,6 +52,8 @@ namespace Lunina.Missions
 
         private void Report()
         {
+            if (gameObject.scene.name == SceneNames.Stairs)
+                completeLabel = Collected >= 5 ? "Общая линия 5/5  •  К двери" : "Дверь открыта  •  Общая линия 4/5";
             var evt = IsComplete
                 ? new ObjectiveProgressEvent { Label = completeLabel }
                 : new ObjectiveProgressEvent { Label = label, Current = Collected, Required = required };

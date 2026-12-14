@@ -101,7 +101,7 @@ namespace Lunina.Core.States
             if (PlayerLocator.Current != null) VfxService.Play(VfxKind.Confetti, PlayerLocator.Current.position, null, 2f);
             yield return Manager.Fader.FadeOut(2.5f);
             Time.timeScale = 0f;
-            yield return StoryCamera.Play(Manager, "seq_victory");
+            yield return StoryCamera.Play(Manager, Manager.PublicLine ? "seq_freedom" : "seq_victory");
             Manager.ChangeState(GameStateId.Ending);
         }
     }

@@ -72,6 +72,8 @@ namespace Lunina.Core.States
             try
             {
                 dialogue.Clear();
+                if (sequence == "seq_wake" || sequence == "seq_ascend" || sequence == "seq_freedom" || sequence == "seq_victory")
+                    manager.Audio.PlayLineSignal(sequence == "seq_freedom");
                 dialogue.PlaySequence(lines);
                 int last = -1;
                 float elapsed = 0f;

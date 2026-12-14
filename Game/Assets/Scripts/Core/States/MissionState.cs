@@ -34,6 +34,7 @@ namespace Lunina.Core.States
             EventBus.Subscribe<MissionCompletedEvent>(OnMissionCompleted);
             EventBus.Subscribe<PlayerDefeatedEvent>(OnPlayerDefeated);
 
+            if (Id == GameStateId.Stairs) Manager.StairCoins = 0;
             yield return Manager.LoadScene(SceneName);
             if (Chapter > Unlocked)
             {
@@ -59,7 +60,9 @@ namespace Lunina.Core.States
 
         private void OnMissionCompleted(MissionCompletedEvent evt)
         {
-            if (evt.Mission == Mission) Manager.ChangeState(NextState);
+            if (evt.Mission != Mission) return;
+            if (Id == GameStateId.Stairs) Manager.SaveLine();
+            Manager.ChangeState(NextState);
         }
 
         private void OnPlayerDefeated(PlayerDefeatedEvent evt)

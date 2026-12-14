@@ -23,6 +23,7 @@ namespace Lunina.UI
         private CanvasGroup _group;
         private RectTransform _column;
         private Button _resume;
+        private Text _journal;
         private Coroutine _anim;
         private float _savedTimeScale = 1f;
         private static int _unpausedFrame = -10;
@@ -55,6 +56,18 @@ namespace Lunina.UI
                 new Color(.93f, .88f, .77f), new Vector2(.03f, .015f), new Vector2(.97f, .145f)).text =
                 "WASD / стрелки   •   движение      Shift / LB   •   шумный бег      E / Y   •   взять или удерживать у сейфа\n" +
                 "Пробел / A   •   прыжок      J / ЛКМ / X   •   удар по уязвимой зоне      Esc / Start   •   продолжить";
+
+            var journal = UiFactory.CreateImage("Log", canvas.transform, new Color(.06f,.045f,.085f,.96f),
+                new Vector2(.035f,.31f), new Vector2(.31f,.74f)).transform;
+            UiFactory.CreateImage("Line", journal, new Color(1f,.68f,.27f), new Vector2(.08f,.77f), new Vector2(.3f,.778f));
+            UiFactory.CreateText("Time", journal, 30, TextAnchor.MiddleLeft, new Color(1f,.76f,.42f),
+                new Vector2(.08f,.79f), new Vector2(.94f,.99f)).text = "23:59    /    ЗАПИСИ ЛУ";
+            _journal = UiFactory.CreateText("Entry", journal, 30, TextAnchor.UpperLeft, Color.white,
+                new Vector2(.08f,.06f), new Vector2(.92f,.71f));
+            _journal.verticalOverflow = VerticalWrapMode.Truncate;
+            _journal.resizeTextForBestFit = true;
+            _journal.resizeTextMinSize = 17;
+            _journal.resizeTextMaxSize = 30;
 
             _resume = UiFactory.CreateButton("Resume", _column, "ПРОДОЛЖИТЬ", new Vector2(0f, 0.6f), new Vector2(1f, 0.72f), Resume);
             UiFactory.CreateButton("Settings", _column, "НАСТРОЙКИ", new Vector2(0f, 0.44f), new Vector2(1f, 0.56f), OpenSettings);
@@ -92,6 +105,25 @@ namespace Lunina.UI
         {
             if (IsPaused) return;
             IsPaused = true;
+            switch (_manager.Current.Id)
+            {
+                case GameStateId.BankHeist:
+                    _journal.text = "В тот вечер я не взял трубку. От папы осталось полфразы.\n\nПять ценностей за запись. Q / RB — бросить приманку по ходу движения.";
+                    break;
+                case GameStateId.Alleys:
+                    _journal.text = "На каждой купюре дата исчезновения папы. Зачем им моё имя?\n\nТри мешка. Фургон на северо-востоке. Прожектор не слышит приманку.";
+                    break;
+                case GameStateId.Dungeon:
+                    _journal.text = "Хранитель узнал меня. Форма заставляет его ловить должников.\n\nПодобрать ключ и найти лестницу. За стеной меня не видно.";
+                    break;
+                case GameStateId.Stairs:
+                    _journal.text = $"Монет найдено — {_manager.StairCoins} из 5.\n\nЧетыре откроют дверь. Пятая даст слово всем камерам. Для второго прыжка ещё раз нажми пробел или A.";
+                    break;
+                default:
+                    _journal.text = (_manager.PublicLine ? "Общая линия. Папа услышит меня." : "Личная линия. Меня слышит только банк.") +
+                        "\n\nПерепрыгни волну. Пока Колосс отдыхает, бей по руке или стопе.";
+                    break;
+            }
             _manager.Dialogue.PauseAudio(true);
             _savedTimeScale = Time.timeScale;
             Time.timeScale = 0f;

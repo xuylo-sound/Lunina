@@ -28,6 +28,15 @@ namespace Lunina.Core
     {
         public static GameManager Instance { get; private set; }
 
+        public const string LineKey = "Lunina.PublicLine";
+        public bool PublicLine => PlayerPrefs.GetInt(LineKey, 0) == 1;
+        public int StairCoins { get; set; }
+        public void SaveLine()
+        {
+            PlayerPrefs.SetInt(LineKey, StairCoins >= 5 ? 1 : 0);
+            PlayerPrefs.Save();
+        }
+
         public ScreenFader Fader { get; private set; }
         public DialogueSystem Dialogue { get; private set; }
         public AudioService Audio { get; private set; }

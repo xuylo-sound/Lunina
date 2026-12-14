@@ -51,6 +51,14 @@ namespace Lunina.Audio
             _music.volume = 0f;
         }
 
+        private AudioClip _dial, _connected;
+        public void PlayLineSignal(bool connected)
+        {
+            if (_dial == null) _dial = Resources.Load<AudioClip>("Audio/Dial");
+            if (_connected == null) _connected = Resources.Load<AudioClip>("Audio/Connected");
+            Play(connected ? _connected : _dial, .55f);
+        }
+
         private void Update()
         {
             // Music fades run on unscaled time: they continue over paused black screens.
