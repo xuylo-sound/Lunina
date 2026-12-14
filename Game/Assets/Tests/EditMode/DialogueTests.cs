@@ -7,6 +7,23 @@ namespace Lunina.Tests
 {
     public sealed class DialogueTests
     {
+        [Test]
+        public void StoryLines_HaveMatchingShotsAndSignals()
+        {
+            var db = Resources.Load<DialogueDatabase>("Dialogue/narrative");
+            Assert.NotNull(db);
+            var expected = new[] { ("seq_alley", 2), ("seq_wake", 6), ("seq_stairs", 2),
+                ("seq_ascend", 4), ("seq_victory", 3), ("seq_freedom", 3) };
+            foreach (var (context, count) in expected)
+                Assert.AreEqual(count, db.Entries.Count(e => e.Context == context && !string.IsNullOrEmpty(e.Text)), context);
+            Assert.AreEqual(db.Entries.Count, db.Entries.Select(e => e.Id).Distinct().Count());
+            var dial = Resources.Load<AudioClip>("Audio/Dial");
+            var connected = Resources.Load<AudioClip>("Audio/Connected");
+            Assert.NotNull(dial);
+            Assert.NotNull(connected);
+            Assert.Greater(connected.length, dial.length);
+        }
+
         private const string Csv =
             "id,context,speaker,text,min_alert,max_alert,weight,cooldown,duration,audio\n" +
             "# comment row, ignored\n" +

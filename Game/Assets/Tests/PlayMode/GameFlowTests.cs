@@ -26,12 +26,13 @@ namespace Lunina.Tests
     /// </summary>
     public sealed class GameFlowTests
     {
-        private int _chapter;
+        private int _chapter, _line;
         private float _music, _shake;
 
         [SetUp]
         public void SaveProgress()
         {
+            _line = PlayerPrefs.GetInt(GameManager.LineKey, -1);
             _chapter = PlayerPrefs.GetInt("Lunina.Chapter", -1);
             _music = GameSettings.MusicVolume;
             _shake = GameSettings.ScreenShake;
@@ -40,11 +41,32 @@ namespace Lunina.Tests
         [TearDown]
         public void RestoreProgress()
         {
+            if (_line < 0) PlayerPrefs.DeleteKey(GameManager.LineKey);
+            else PlayerPrefs.SetInt(GameManager.LineKey, _line);
             if (_chapter < 0) PlayerPrefs.DeleteKey("Lunina.Chapter");
             else PlayerPrefs.SetInt("Lunina.Chapter", _chapter);
             GameSettings.SetMusicVolume(_music);
             GameSettings.SetScreenShake(_shake);
             PlayerPrefs.Save();
+        }
+
+        [UnityTest, Timeout(70000)]
+        public IEnumerator PersonalLine_FourCoins_RestoresAfterVictory()
+        {
+            var gm = GameManager.Instance;
+            gm.ChangeState(GameStateId.Stairs);
+            yield return WaitFor(() => gm.Current?.Id == GameStateId.Stairs && !gm.IsTransitioning, 15, "stairs ready");
+            var coins = Object.FindObjectsOfType<Collectible>();
+            Assert.AreEqual(5, coins.Length);
+            for (int i = 0; i < 4; i++) coins[i].Interact(null);
+            gm.SaveLine();
+            Assert.IsFalse(gm.PublicLine);
+            gm.ChangeState(GameStateId.BossFight);
+            yield return WaitFor(() => gm.Current?.Id == GameStateId.BossFight && !gm.IsTransitioning, 15, "boss ready");
+            gm.ChangeState(GameStateId.Victory);
+            yield return WaitFor(() => gm.Current?.Id == GameStateId.Ending, 30, "personal ending");
+            Assert.AreEqual("ЛУ СВОБОДЕН", gm.Fader.Caption);
+            yield return WaitFor(() => gm.Current?.Id == GameStateId.MainMenu && !gm.IsTransitioning, 20, "menu restored");
         }
 
         [UnityTest, Timeout(300000)]
@@ -77,7 +99,7 @@ namespace Lunina.Tests
             Assert.NotNull(gm.Settings, "settings menu");
             Assert.NotNull(gm.Pause, "pause menu");
 
-            // ---------- Main menu + shop ----------
+            // ---------- Main menu + chapters ----------
             gm.ChangeState(GameStateId.MainMenu);
             yield return WaitFor(() => gm.Current?.Id == GameStateId.MainMenu && Active(SceneNames.MainMenu), 20, "main menu");
             var menu = Object.FindObjectOfType<MainMenuController>();
@@ -259,6 +281,13 @@ namespace Lunina.Tests
 
             for (var i = 0; i < 4; i++) coins[i].Interact(null);
             Assert.IsTrue(stairsTracker.IsComplete, "four coins open the door");
+            Assert.AreEqual(4, gm.StairCoins);
+            gm.SaveLine();
+            Assert.IsFalse(gm.PublicLine);
+            coins[4].Interact(null);
+            Assert.AreEqual(5, gm.StairCoins);
+            Assert.AreEqual(3, gm.GetNarrative("seq_freedom").Count);
+            Assert.AreEqual(3, gm.GetNarrative("seq_victory").Count);
             yield return null;
             Assert.IsTrue(beacon.IsOpen, "door lights up once open");
             Teleport(topDoor.transform.position);
@@ -300,7 +329,8 @@ namespace Lunina.Tests
 
             // ---------- Ending card, then back to the menu ----------
             yield return WaitFor(() => gm.Current?.Id == GameStateId.Ending, 60, "ending");
-            Assert.AreEqual("ЛУ СВОБОДЕН", gm.Fader.Caption);
+            Assert.IsTrue(gm.PublicLine);
+            Assert.AreEqual("ВСЕ НА СВЯЗИ", gm.Fader.Caption);
             yield return WaitFor(() => gm.Current?.Id == GameStateId.MainMenu && Active(SceneNames.MainMenu), 30, "back to the menu");
             Assert.AreEqual(string.Empty, gm.Fader.Caption);
         }
