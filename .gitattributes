@@ -1,0 +1,12 @@
+*.cs text eol=lf
+*.cs.meta text eol=lf
+*.unity text eol=lf
+*.asset text=auto eol=lf
+*.md text eol=lf
+*.csv text eol=lf
+.gitignore text eol=lf
+.gitattributes text eol=lf
+*.png binary
+*.wav binary
+*.mp3 binary
+*.docx binary
