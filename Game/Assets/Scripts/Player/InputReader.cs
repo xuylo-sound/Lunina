@@ -17,8 +17,9 @@ namespace Lunina.Player
         private InputAction _sprint;
         private InputAction _jump;
         private InputAction _attack;
+        private InputAction _lure;
 
-        private static bool Blocked => PauseMenu.BlocksGameplayInput;
+        private static bool Blocked => Time.timeScale == 0f || PauseMenu.BlocksGameplayInput;
 
         public Vector2 Move => Blocked ? Vector2.zero : _move.ReadValue<Vector2>();
         public bool InteractPressed => !Blocked && _interact.WasPressedThisFrame();
@@ -27,6 +28,7 @@ namespace Lunina.Player
         public bool JumpPressed => !Blocked && _jump.WasPressedThisFrame();
         public bool JumpHeld => !Blocked && _jump.IsPressed();
         public bool JumpReleased => !Blocked && _jump.WasReleasedThisFrame();
+        public bool LurePressed => !Blocked && _lure.WasPressedThisFrame();
         public bool AttackPressed => !Blocked && _attack.WasPressedThisFrame();
 
         private void Awake()
@@ -52,6 +54,9 @@ namespace Lunina.Player
             _jump.AddBinding("<Keyboard>/space");
             _jump.AddBinding("<Gamepad>/buttonSouth");
 
+            _lure = new InputAction("Lure", InputActionType.Button);
+            _lure.AddBinding("<Keyboard>/q");
+            _lure.AddBinding("<Gamepad>/rightShoulder");
             _attack = new InputAction("Attack", InputActionType.Button);
             _attack.AddBinding("<Keyboard>/j");
             _attack.AddBinding("<Mouse>/leftButton");
@@ -68,11 +73,12 @@ namespace Lunina.Player
             _sprint.Dispose();
             _jump.Dispose();
             _attack.Dispose();
+            _lure.Dispose();
         }
 
         private void SetEnabled(bool on)
         {
-            foreach (var a in new[] { _move, _interact, _sprint, _jump, _attack })
+            foreach (var a in new[] { _move, _interact, _sprint, _jump, _attack, _lure })
             {
                 if (on) a.Enable();
                 else a.Disable();

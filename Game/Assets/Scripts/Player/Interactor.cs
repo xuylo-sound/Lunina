@@ -18,6 +18,8 @@ namespace Lunina.Player
         private IInteractable _current;
         private float _holdTime;
         private string _lastPrompt;
+        private string _pressHint;
+        private string _holdHint;
         private float _lastProgress = -1f;
 
         private void Awake() => _input = GetComponent<InputReader>();
@@ -26,11 +28,17 @@ namespace Lunina.Player
 
         private void Update()
         {
+            if (Time.timeScale == 0f) return;
             var nearest = FindNearest();
             if (nearest != _current)
             {
                 CancelHold();
                 _current = nearest;
+                if (nearest != null)
+                {
+                    _pressHint = $"[E / Y] {nearest.Prompt}";
+                    _holdHint = $"[Удерживай E / Y] {nearest.Prompt}";
+                }
             }
 
             if (_current == null)
@@ -51,17 +59,17 @@ namespace Lunina.Player
                         hold.Interact(this);
                         _holdTime = 0f;
                     }
-                    SetPrompt($"[E] {hold.Prompt}", progress);
+                    SetPrompt(_pressHint, progress);
                 }
                 else
                 {
                     CancelHold();
-                    SetPrompt($"[Удерживай E] {hold.Prompt}", -1f);
+                    SetPrompt(_holdHint, -1f);
                 }
                 return;
             }
 
-            SetPrompt($"[E] {_current.Prompt}", -1f);
+            SetPrompt(_pressHint, -1f);
             if (_input.InteractPressed) _current.Interact(this);
         }
 

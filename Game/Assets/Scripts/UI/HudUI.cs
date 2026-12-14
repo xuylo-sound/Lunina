@@ -1,6 +1,8 @@
 using System.Collections;
 using Lunina.Audio;
 using Lunina.Core;
+using Lunina.Player;
+using Lunina.AI;
 using Lunina.Utils;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -21,6 +23,29 @@ namespace Lunina.UI
         private static readonly Color HealthColor = new Color(0.85f, 0.2f, 0.25f);
 
         private Text _objective;
+        private Text _lure;
+        private Image _danger;
+        private EnemyPerception[] _eyes;
+        private PlayerTopDownController _stealth;
+        private int _seconds = -1;
+
+        private void Update()
+        {
+            if (_stealth == null || Time.timeScale == 0) return;
+            int seconds = Mathf.CeilToInt(_stealth.LureRemaining);
+            if (seconds != _seconds)
+            {
+                _seconds = seconds;
+                _lure.text = seconds > 0 ? $"Приманка   /   {seconds} с" : "Q / RB   •   Бросить приманку";
+            }
+            float danger = 0;
+            foreach (var eye in _eyes)
+                if (eye != null && eye.isActiveAndEnabled) danger = Mathf.Max(danger, eye.AlertLevel);
+            if (Mathf.Approximately(_danger.rectTransform.anchorMax.x, danger)) return;
+            _danger.rectTransform.anchorMax = new Vector2(danger, 1);
+            _danger.color = Color.Lerp(Gold, HealthColor, danger);
+        }
+
         private Text _prompt;
         private Image _promptProgress;
         private Text _health;
@@ -53,6 +78,15 @@ namespace Lunina.UI
                 new Vector2(0.42f, 0.285f), new Vector2(0.58f, 0.295f));
             _promptProgress = UiFactory.CreateImage("Fill", barBg.transform, PaleColor, Vector2.zero, new Vector2(0f, 1f));
 
+            _lure = UiFactory.CreateText("Decoy", canvas, 25, TextAnchor.MiddleLeft, Gold,
+                new Vector2(0, 1), new Vector2(.48f, 1), new Vector2(40, -110), new Vector2(0, -70));
+            var meter = UiFactory.CreateImage("Alert", canvas, new Color(.03f, .02f, .05f, .85f),
+                new Vector2(.4f, .945f), new Vector2(.6f, .955f));
+            _danger = UiFactory.CreateImage("Level", meter.transform, Gold, Vector2.zero, Vector2.up);
+            UiFactory.CreateText("Alert label", meter.transform, 20, TextAnchor.MiddleCenter, PaleColor,
+                new Vector2(0, -3f), Vector2.right).text = "ТРЕВОГА";
+            meter.gameObject.SetActive(false);
+
             _healthOrigin = _health.rectTransform.anchoredPosition;
             BuildTitleCard(canvas);
             BuildBanner(canvas);
@@ -72,6 +106,9 @@ namespace Lunina.UI
             _titleName = UiFactory.CreateText("Name", root, 104, TextAnchor.MiddleCenter, new Color(0.95f, 0.92f, 0.85f),
                 new Vector2(0f, 0.1f), new Vector2(1f, 0.66f));
             _titleName.fontStyle = FontStyle.Bold;
+            _titleName.resizeTextForBestFit = true;
+            _titleName.resizeTextMinSize = 36;
+            _titleName.resizeTextMaxSize = 104;
             _titleRule = UiFactory.CreateImage("Rule", root, new Color(0.85f, 0.2f, 0.22f), new Vector2(0.3f, 0.04f), new Vector2(0.7f, 0.06f)).rectTransform;
         }
 
@@ -247,6 +284,11 @@ namespace Lunina.UI
         // (which report in Start) are never wiped. Clears text left over from the previous scene.
         private void OnSceneLoaded(Scene scene, LoadSceneMode mode)
         {
+            _stealth = FindObjectOfType<PlayerTopDownController>();
+            _eyes = FindObjectsOfType<EnemyPerception>();
+            _danger.transform.parent.gameObject.SetActive(_stealth != null);
+            _lure.text = string.Empty;
+            _seconds = -1;
             _objective.text = _health.text = string.Empty;
             _lastObjective = -1;
             _lastHealth = int.MaxValue;
