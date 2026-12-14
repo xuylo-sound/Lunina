@@ -38,7 +38,7 @@ q('#prev').onclick=()=>move(-1);q('#next').onclick=()=>move(1)
 document.onkeydown=e=>{if(e.key==='ArrowRight')move(1);if(e.key==='ArrowLeft')move(-1)}
 q('#full').onclick=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()
 function toggle(){if(elapsed>=420)elapsed=0;running=!running;anchor=performance.now()/1000-elapsed;q('#reset').hidden=false;tick()}
-function tick(){if(running){elapsed=Math.min(420,performance.now()/1000-anchor);let n=slides.filter(x=>x[0]<=elapsed).length-1;if(index!==n||old)draw(n);if(elapsed>=420)running=false}
+function tick(){if(running){elapsed=Math.min(420,performance.now()/1000-anchor);let n=slides.filter(x=>x[0]<=elapsed).length-1;if(index!==n)draw(n);if(elapsed>=420)running=false}
  q('#start').textContent=(running?'Пауза':elapsed>0&&elapsed<420?'Продолжить':'Репетиция')+' · '+fmt(420-Math.floor(elapsed));q('i').style.width=elapsed/4.2+'%'}
 q('#start').onclick=toggle;q('#reset').onclick=()=>{running=false;elapsed=0;q('#reset').hidden=true;draw(0);tick()};draw(0);setInterval(tick,200)
 </script></html>
