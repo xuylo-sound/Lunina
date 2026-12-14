@@ -55,6 +55,7 @@ namespace Lunina.AI
 
         private void Update()
         {
+            if (Time.timeScale == 0f) return;
             var player = PlayerLocator.Current;
             float target;
             if (_perception.CanSeePlayer && player != null)

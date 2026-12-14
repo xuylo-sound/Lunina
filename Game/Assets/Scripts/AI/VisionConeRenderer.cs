@@ -19,6 +19,9 @@ namespace Lunina.AI
         private Vector3[] _vertices;
         private Color[] _colors;
         private int[] _triangles;
+        private Quaternion[] _offsets;
+        private float _angle = -1f;
+        private bool _drawn;
 
         public EnemyPerception Perception
         {
@@ -33,6 +36,7 @@ namespace Lunina.AI
             _mesh.MarkDynamic();
             GetComponent<MeshFilter>().sharedMesh = _mesh;
 
+            _offsets = new Quaternion[segments + 1];
             _vertices = new Vector3[segments + 2];
             _colors = new Color[segments + 2];
             _triangles = new int[segments * 3];
@@ -46,10 +50,15 @@ namespace Lunina.AI
 
         private void LateUpdate()
         {
-            if (perception == null) return;
+            if (perception == null || (_drawn && Time.timeScale == 0f)) return;
+            if (_angle != perception.ViewAngle)
+            {
+                _angle = perception.ViewAngle;
+                for (int i = 0; i <= segments; i++)
+                    _offsets[i] = Quaternion.Euler(0, 0, _angle * (i / (float)segments - .5f));
+            }
 
             var origin = (Vector2)perception.transform.position;
-            var half = perception.ViewAngle * 0.5f;
             var color = Color.Lerp(calmColor, alertColor, perception.AlertLevel);
 
             _vertices[0] = transform.InverseTransformPoint(origin);
@@ -57,8 +66,7 @@ namespace Lunina.AI
 
             for (var i = 0; i <= segments; i++)
             {
-                var angle = Mathf.Lerp(-half, half, i / (float)segments);
-                var dir = (Vector2)(Quaternion.Euler(0f, 0f, angle) * perception.Facing);
+                var dir = (Vector2)(_offsets[i] * perception.Facing);
                 var hit = Physics2D.Raycast(origin, dir, perception.ViewDistance, perception.ObstacleMask);
                 var end = hit.collider != null ? hit.point : origin + dir * perception.ViewDistance;
 
@@ -68,8 +76,14 @@ namespace Lunina.AI
 
             _mesh.vertices = _vertices;
             _mesh.colors = _colors;
-            _mesh.triangles = _triangles;
-            _mesh.RecalculateBounds();
+            if (!_drawn) _mesh.triangles = _triangles;
+            else _mesh.RecalculateBounds();
+            _drawn = true;
+        }
+
+        private void OnDestroy()
+        {
+            if (_mesh != null) Destroy(_mesh);
         }
     }
 }

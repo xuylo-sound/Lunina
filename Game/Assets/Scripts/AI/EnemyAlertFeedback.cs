@@ -77,6 +77,7 @@ namespace Lunina.AI
 
         private void Update()
         {
+            if (Time.timeScale == 0f) return;
             var chasing = _ai.CurrentId == EnemyStateId.Chase;
             if (!chasing) _burn = Mathf.MoveTowards(_burn, 0f, coolDownSpeed * Time.deltaTime);
 
