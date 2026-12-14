@@ -27,11 +27,18 @@ namespace Lunina.UI
         private Image _danger;
         private EnemyPerception[] _eyes;
         private PlayerTopDownController _stealth;
+        private PlatformerController2D _climber;
         private int _seconds = -1;
 
         private void Update()
         {
-            if (_stealth == null || Time.timeScale == 0) return;
+            if (Time.timeScale == 0) return;
+            if (_climber != null)
+            {
+                _lure.text = _climber.EchoReady ? "ЭХО  •  Второй прыжок готов" : "ЭХО  •  Коснись площадки";
+                return;
+            }
+            if (_stealth == null) return;
             int seconds = Mathf.CeilToInt(_stealth.LureRemaining);
             if (seconds != _seconds)
             {
@@ -284,6 +291,7 @@ namespace Lunina.UI
         // (which report in Start) are never wiped. Clears text left over from the previous scene.
         private void OnSceneLoaded(Scene scene, LoadSceneMode mode)
         {
+            _climber = scene.name == SceneNames.Stairs ? FindObjectOfType<PlatformerController2D>() : null;
             _stealth = FindObjectOfType<PlayerTopDownController>();
             _eyes = FindObjectsOfType<EnemyPerception>();
             _danger.transform.parent.gameObject.SetActive(_stealth != null);

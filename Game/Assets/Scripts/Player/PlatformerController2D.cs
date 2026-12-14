@@ -43,12 +43,15 @@ namespace Lunina.Player
         private Vector3 _visualScale = Vector3.one;
         private float _squash;
 
+        private bool _stairs;
+        public bool EchoReady { get; private set; }
         public bool IsGrounded { get; private set; }
         /// <summary>+1 right, -1 left.</summary>
         public int FacingSign { get; private set; } = 1;
 
         private void Awake()
         {
+            _stairs = gameObject.scene.name == SceneNames.Stairs;
             _body = GetComponent<Rigidbody2D>();
             _collider = GetComponent<Collider2D>();
             _input = GetComponent<InputReader>();
@@ -89,7 +92,11 @@ namespace Lunina.Player
         {
             var wasGrounded = IsGrounded;
             IsGrounded = CheckGrounded();
-            if (IsGrounded) _lastGroundedTime = Time.time;
+            if (IsGrounded && _body.velocity.y <= .1f)
+            {
+                _lastGroundedTime = Time.time;
+                EchoReady = _stairs;
+            }
             if (!IsGrounded) _lowestAirVelocity = Mathf.Min(_lowestAirVelocity, _body.velocity.y);
             else if (!wasGrounded)
             {
@@ -106,8 +113,15 @@ namespace Lunina.Player
 
             var canJump = Time.time - _lastGroundedTime <= coyoteSeconds;
             var wantsJump = Time.time - _lastJumpPressedTime <= jumpBufferSeconds;
-            if (canJump && wantsJump)
+            bool echo = !canJump && EchoReady && !IsGrounded;
+            if ((canJump || echo) && wantsJump)
             {
+                if (echo)
+                {
+                    EchoReady = false;
+                    AudioService.PlayCue(Sfx.WhooshFast, .55f);
+                    VfxService.Play(VfxKind.LandDust, Feet, Color.cyan);
+                }
                 vy = jumpVelocity;
                 AudioService.Instance?.Play(Sfx.Jump);
                 VfxService.Play(VfxKind.JumpDust, Feet);
