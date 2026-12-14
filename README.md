@@ -1,4 +1,4 @@
-# Lunina — 2D stealth horror (Unity 2022.2.23f1, URP 2D)
+# Lunina — 2D stealth horror (Unity 2022.3.62f3, URP 2D)
 
 ```
 Lunina games/
@@ -8,6 +8,11 @@ Lunina games/
 See `source/README.md` for the asset pipeline and `source/docs/GDD.md` for the design.
 
 ## Практика
+
+[Геймдизайн-документ 3.0](source/docs/Lunina_GDD_v3.docx) · [Результаты проверки](source/docs/Verification.md)
+
+Лу хочет дослушать последнее сообщение отца. Банк продаёт повторы в обмен на годы будущего. В четвёртой главе нажмите прыжок повторно в воздухе. Четыре монеты откроют дверь, пятая подключит общую линию. Выбранная линия сохраняется при выходе с лестницы. Чтобы увидеть другой финал, повторите главы 4 и 5. В паузе доступны записи Лу.
+
 
 [Монтаж на 5 минут, речь трёх участников и план проверки](source/docs/Practice.md) · [Черновик аттестационного листа](source/docs/Attestation-draft.docx)
 
@@ -24,12 +29,12 @@ See `source/README.md` for the asset pipeline and `source/docs/GDD.md` for the d
 Приманка летит в последнем направлении движения до первой стены. Шкала тревоги показывает максимальную настороженность врагов и прожекторов. Кадры StoryCamera привязаны к порядку реплик в source/dialogue/narrative.csv. Если меняете количество строк, обновите планы в StoryCamera.cs. PixelArt.cs оформляет предметы и поверхности при загрузке, поэтому вид в режиме редактирования и старые превью отличаются от Play Mode.
 
 ## Run it
-1. Open `Game/` in Unity Hub with **2022.2.23f1**.
+1. Open `Game/` in Unity Hub with **2022.3.62f3**.
 2. Open `Assets/Scenes/MainMenu.unity` and press **Play** (ИГРАТЬ / НАСТРОЙКИ / ГЛАВЫ / ВЫХОД). You can also start directly in
    `BankHeist`, `Alleys`, `Dungeon`, `Stairs` or `MountOlympus`: the GameManager boots itself and starts the mission for whichever scene is open.
 
 Chapters: 1 Ограбление (bank) → 2 Подворотни (rain, searchlights) → 3 Подземелье → 4 Шепчущая лестница (platforming) → 5 Олимп (boss).
-The full design document is `source/docs/Lunina_GDD.docx`; sound sources are listed in `source/audio/SOUND_SOURCES.md`.
+The full design document is `source/docs/Lunina_GDD_v3.docx`; sound sources are listed in `source/audio/SOUND_SOURCES.md`.
 3. If you edit the layouts or dialogue: run **Lunina > Build Prototype Scenes**, or **Lunina > Import Dialogue**
    if only the dialogue changed.
 
@@ -40,7 +45,7 @@ The full design document is `source/docs/Lunina_GDD.docx`; sound sources are lis
 | Skip story camera | Space | A / South |
 | Sprint (noisy) | Left Shift | LB |
 | Interact (hold on the vault) | E | Y / North |
-| Jump (stairs and boss) | Space | A / South |
+| Jump (press again mid-air on stairs) | Space | A / South |
 | Attack (boss arena) | J / left mouse | X / West |
 | Pause (settings inside) | Esc | Start |
 
@@ -66,7 +71,7 @@ and neither knows the GameManager or the DialogueSystem exists.
 
 ## Tests (`Game/Assets/Tests`)
 * **EditMode** `DialogueTests`: the CSV/JSON parser, alert bands, cooldowns, no back-to-back repeats, `{token}` templates.
-* **PlayMode** `GameFlowTests`: an end-to-end run in the generated scenes. Every sound cue present → menu, settings →
+* **PlayMode** `GameFlowTests`: two scenarios including an end-to-end run in the generated scenes. Every sound cue present → menu, settings →
   loading indicator, chapter card, pause → bank (locked exit, loot, vault) → alleys (bags, searchlight alarm, van) →
   instant cut to black → dungeon (search, chase, game over, retry, A*) → stairs (spikes, bricks, coins, exit beacon) →
   boss through all 3 phases → victory → ending. Takes about 2.5 min, because the narrative plays in real time.
