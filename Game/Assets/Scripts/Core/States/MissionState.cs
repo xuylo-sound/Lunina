@@ -29,6 +29,24 @@ namespace Lunina.Core.States
         /// <summary>Narrative context played once the scene is visible (empty = none).</summary>
         protected virtual string IntroSequence => string.Empty;
 
+        // Keep only the most recent clue while an intro or a guard is speaking.
+        // Each chapter gets a new state, so stale clues cannot follow the player.
+        private string _pendingClue;
+
+        public static void Note(string context)
+        {
+            if (GameManager.Instance?.Current is MissionState mission)
+                mission._pendingClue = context;
+        }
+
+        public override void Tick(float deltaTime)
+        {
+            if (_pendingClue == null || deltaTime <= 0f || Manager.Dialogue.IsBusy) return;
+            var lines = Manager.GetNarrative(_pendingClue);
+            _pendingClue = null;
+            if (lines.Count > 0) Lunina.Dialogue.DialogueSystem.Say(lines[0]);
+        }
+
         public override IEnumerator Enter()
         {
             EventBus.Subscribe<MissionCompletedEvent>(OnMissionCompleted);

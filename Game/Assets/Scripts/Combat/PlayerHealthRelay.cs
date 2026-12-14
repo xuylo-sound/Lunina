@@ -38,12 +38,14 @@ namespace Lunina.Combat
         }
 
         private Vector2? _checkpoint;
+        private bool _readReceipt;
         public bool HasCheckpoint => _checkpoint.HasValue;
 
         public void SaveCheckpoint(Vector2 location)
         {
             if (HasCheckpoint || gameObject.scene.name != SceneNames.Stairs) return;
             _checkpoint = location;
+            Lunina.Core.States.MissionState.Note("beat_anchor");
             AudioService.PlayCue(Sfx.Checkpoint);
             VfxService.Popup("ТОЧКА ВОЗВРАТА", location + Vector2.up, Color.cyan, .85f);
         }
@@ -63,6 +65,11 @@ namespace Lunina.Combat
             body.transform.position = position; // Sync the interpolated visual pose before notifying the HUD.
             body.velocity = Vector2.zero;
             _health.Revive();
+            if (!_readReceipt)
+            {
+                _readReceipt = true;
+                Lunina.Core.States.MissionState.Note("beat_return");
+            }
             AudioService.PlayCue(Sfx.Whoosh);
             VfxService.Play(VfxKind.Unlock, position);
             VfxService.Popup("СВЯЗЬ ВОССТАНОВЛЕНА", position, Color.cyan, .85f);

@@ -47,6 +47,11 @@ namespace Lunina.Core.States
         public static IEnumerator Play(GameManager manager, string sequence)
         {
             var lines = manager.GetNarrative(sequence);
+            if (sequence == "seq_ascend" && manager.PublicLine && lines.Count > 0)
+            {
+                var opening = manager.GetNarrative("seq_ascend_public");
+                if (opening.Count > 0) lines[0] = opening[0];
+            }
             var camera = Camera.main;
             if (camera == null || lines.Count == 0)
             {

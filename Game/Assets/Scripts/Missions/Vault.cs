@@ -57,6 +57,7 @@ namespace Lunina.Missions
         {
             if (_open) return;
             _open = true;
+            Lunina.Core.States.MissionState.Note("beat_vault");
 
             if (doorCollider != null) doorCollider.enabled = false;
             if (doorRenderer != null) doorRenderer.color = openColor;

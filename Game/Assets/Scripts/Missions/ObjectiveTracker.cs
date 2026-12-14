@@ -33,11 +33,16 @@ namespace Lunina.Missions
         {
             var wasComplete = IsComplete;
             Collected += e.Value;
+            if (gameObject.scene.name == SceneNames.Alleys && Collected == 2)
+                Lunina.Core.States.MissionState.Note("beat_bag");
+            if (gameObject.scene.name == SceneNames.Dungeon && !wasComplete && IsComplete)
+                Lunina.Core.States.MissionState.Note("beat_key");
             if (gameObject.scene.name == SceneNames.Stairs && GameManager.Instance != null)
             {
                 GameManager.Instance.StairCoins = Collected;
                 if (Collected == 5)
                 {
+                    Lunina.Core.States.MissionState.Note("beat_connected");
                     AudioService.Instance?.PlayLineSignal(true);
                     if (PlayerLocator.Current != null)
                         VfxService.Popup("ОБЩАЯ ЛИНИЯ", PlayerLocator.Current.position, Color.cyan);
