@@ -16,6 +16,11 @@ namespace Lunina.Boss
         [SerializeField] private float chipDelay = 0.4f;
         [SerializeField] private float chipSpeed = 0.6f;
 
+        private BossController _boss;
+        private Canvas _canvas;
+        private Text _label;
+        private BossPhase _shownPhase;
+        private bool _window;
         private RectTransform _fill;
         private RectTransform _chip;
         private float _target = 1f;
@@ -32,10 +37,13 @@ namespace Lunina.Boss
         {
             if (health == null) health = GetComponent<Health>();
 
-            var canvas = UiFactory.CreateCanvas("BossBarCanvas", transform, 110).transform;
+            _boss = GetComponent<BossController>();
+            _canvas = UiFactory.CreateCanvas("BossBarCanvas", transform, 110);
+            var canvas = _canvas.transform;
             UiFactory.CreateText("Name", canvas, 30, TextAnchor.LowerCenter, new Color(0.92f, 0.88f, 0.8f),
                 new Vector2(0.2f, 0.93f), new Vector2(0.8f, 0.97f));
-            canvas.Find("Name").GetComponent<Text>().text = bossName;
+            _label = canvas.Find("Name").GetComponent<Text>();
+            _label.text = bossName;
 
             var bg = UiFactory.CreateImage("Background", canvas, new Color(0.05f, 0.03f, 0.05f, 0.85f),
                 new Vector2(0.2f, 0.9f), new Vector2(0.8f, 0.925f));
@@ -63,6 +71,21 @@ namespace Lunina.Boss
 
         private void Update()
         {
+            bool show = !PauseMenu.IsPaused && Time.timeScale > 0;
+            if (_canvas.enabled != show) _canvas.enabled = show;
+            if (!show) return;
+            if (_boss != null)
+            {
+                bool opening = _boss.State == BossState.Recovering;
+                if (_shownPhase != _boss.CurrentPhase || opening != _window)
+                {
+                    _shownPhase = _boss.CurrentPhase;
+                    _window = opening;
+                    _label.text = opening ? "УЯЗВИМ   /   J • ЛКМ • X" : $"{bossName}    /    {_shownPhase?.Name}";
+                    _label.color = opening ? new Color(1f,.88f,.38f) : Color.white;
+                    _fill.GetComponent<Image>().color = opening ? new Color(.95f,.6f,.2f) : new Color(.7f,.05f,.1f);
+                }
+            }
             _fill.anchorMax = new Vector2(_target, 1f);
             if (Time.time >= _chipWaitUntil)
                 _chipValue = Mathf.MoveTowards(_chipValue, _target, chipSpeed * Time.deltaTime);

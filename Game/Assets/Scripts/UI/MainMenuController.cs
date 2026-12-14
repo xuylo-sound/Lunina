@@ -142,6 +142,12 @@ namespace Lunina.UI
             glow.effectColor = new Color(1f, 0.1f, 0.05f, 0.25f);
             glow.effectDistance = new Vector2(4f, -4f);
             _title = titleText;
+            var subtitle = UiFactory.CreateText("Subtitle", page, 25, TextAnchor.MiddleCenter,
+                new Color(1f, .8f, .57f), new Vector2(.51f,.635f), new Vector2(.98f,.7f));
+            subtitle.text = "23:59    /    ОДНА ПРОПУЩЕННАЯ МИНУТА";
+            subtitle.resizeTextForBestFit = true;
+            subtitle.resizeTextMinSize = 14;
+            subtitle.resizeTextMaxSize = 25;
 
             _playButton = UiFactory.CreateButton("Play", page, "ИГРАТЬ", new Vector2(0.62f, 0.53f), new Vector2(0.87f, 0.62f), Play, clickSound: Sfx.UiStart);
             var settings = UiFactory.CreateButton("Settings", page, "НАСТРОЙКИ", new Vector2(0.62f, 0.42f), new Vector2(0.87f, 0.51f), OpenSettings);

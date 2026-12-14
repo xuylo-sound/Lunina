@@ -21,7 +21,34 @@ namespace Lunina.Utils
         private float _shakeTimeLeft;
         private float _shakeDuration;
 
-        private void Awake() => _basePosition = transform.position;
+        private Camera _camera;
+        private Rect _level;
+        private float _aspect;
+        private bool _initial = true;
+
+        private void Awake()
+        {
+            _basePosition = transform.position;
+            _camera = GetComponent<Camera>();
+        }
+
+        private void Start()
+        {
+            if (!followPlayer || useBounds) return;
+            var floor = GameObject.Find("Floor")?.GetComponent<SpriteRenderer>();
+            if (floor == null) return;
+            _level = new Rect(floor.bounds.min, floor.bounds.size);
+            FrameLevel();
+        }
+
+        private void FrameLevel()
+        {
+            _aspect = _camera.aspect;
+            float x = Mathf.Clamp(_camera.orthographicSize * _aspect - .8f, 0, _level.width / 2);
+            float y = Mathf.Clamp(_camera.orthographicSize - 1.1f, 0, _level.height / 2);
+            bounds = Rect.MinMaxRect(_level.xMin + x, _level.yMin + y, _level.xMax - x, _level.yMax - y);
+            useBounds = true;
+        }
 
         private void OnEnable() => EventBus.Subscribe<CameraShakeEvent>(OnShake);
         private void OnDisable() => EventBus.Unsubscribe<CameraShakeEvent>(OnShake);
@@ -38,6 +65,7 @@ namespace Lunina.Utils
 
         private void LateUpdate()
         {
+            if (_level.width > 0 && !Mathf.Approximately(_aspect, _camera.aspect)) FrameLevel();
             var player = PlayerLocator.Current;
             if (followPlayer && player != null)
             {
@@ -47,7 +75,8 @@ namespace Lunina.Utils
                     target.x = Mathf.Clamp(target.x, bounds.xMin, bounds.xMax);
                     target.y = Mathf.Clamp(target.y, bounds.yMin, bounds.yMax);
                 }
-                _basePosition = Vector3.SmoothDamp(_basePosition, target, ref _velocity, smoothTime);
+                _basePosition = _initial ? target : Vector3.SmoothDamp(_basePosition, target, ref _velocity, smoothTime);
+                _initial = false;
             }
 
             var shake = Vector3.zero;

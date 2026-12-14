@@ -37,6 +37,29 @@ namespace Lunina.Dialogue
 
         private readonly Queue<SubtitleRequestEvent> _queue = new Queue<SubtitleRequestEvent>();
         private CanvasGroup _group;
+        private Canvas _subtitles;
+        private RectTransform _panel;
+        private bool _upper;
+        private Camera _camera;
+
+        private void LateUpdate()
+        {
+            if (_group.alpha == 0f) return;
+            if (_subtitles.enabled == PauseMenu.IsPaused)
+                _subtitles.enabled = !PauseMenu.IsPaused;
+            if (_camera == null) _camera = Camera.main;
+            var player = PlayerLocator.Current;
+            bool high = false;
+            if (Time.timeScale > 0 && player != null && _camera != null)
+            {
+                float y = _camera.WorldToViewportPoint(player.position).y;
+                high = y < (_upper ? .4f : .28f);
+            }
+            if (_upper == high) return;
+            _upper = high;
+            _panel.anchorMin = new Vector2(.15f, high ? .70f : .05f);
+            _panel.anchorMax = new Vector2(.85f, high ? .85f : .2f);
+        }
         private Text _speaker;
         private Text _body;
         private AudioSource _voice2D;
@@ -87,11 +110,14 @@ namespace Lunina.Dialogue
         private void BuildUi()
         {
             var canvas = UiFactory.CreateCanvas("SubtitleCanvas", transform, SortingOrder);
-            var panel = UiFactory.CreateImage("Panel", canvas.transform, new Color(0f, 0f, 0f, 0.55f),
+            _subtitles = canvas;
+            var panel = UiFactory.CreateImage("Panel", canvas.transform, new Color(.018f,.015f,.046f,.89f),
                 new Vector2(0.15f, 0.05f), new Vector2(0.85f, 0.2f));
 
+            _panel = panel.rectTransform;
+            UiFactory.CreateImage("Signal", _panel, new Color(.98f,.3f,.23f), Vector2.zero,new Vector2(.004f,1));
             _speaker = UiFactory.CreateText("Speaker", panel.transform, 30, TextAnchor.UpperLeft,
-                new Color(0.85f, 0.25f, 0.25f), new Vector2(0f, 0.7f), Vector2.one, new Vector2(24f, 0f), new Vector2(-24f, -8f));
+                new Color(1f, .47f, .37f), new Vector2(0f, 0.7f), Vector2.one, new Vector2(24f, 0f), new Vector2(-24f, -8f));
             _speaker.fontStyle = FontStyle.Bold;
             _body = UiFactory.CreateText("Body", panel.transform, 36, TextAnchor.UpperLeft,
                 new Color(0.92f, 0.9f, 0.84f), Vector2.zero, new Vector2(1f, 0.72f), new Vector2(24f, 12f), new Vector2(-24f, 0f));

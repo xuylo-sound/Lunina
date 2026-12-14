@@ -22,6 +22,8 @@ namespace Lunina.UI
         private static readonly Color Gold = new Color(1f, 0.82f, 0.3f);
         private static readonly Color HealthColor = new Color(0.85f, 0.2f, 0.25f);
 
+        private Canvas _hud;
+        private Image _plate;
         private Text _objective;
         private Text _lure;
         private Image _danger;
@@ -32,7 +34,9 @@ namespace Lunina.UI
 
         private void Update()
         {
-            if (Time.timeScale == 0) return;
+            bool show = !PauseMenu.IsPaused && Time.timeScale > 0;
+            if (_hud.enabled != show) _hud.enabled = show;
+            if (!show) return;
             if (_climber != null)
             {
                 _lure.text = _climber.EchoReady ? "ЭХО  •  Второй прыжок готов" : "ЭХО  •  Коснись площадки";
@@ -72,10 +76,17 @@ namespace Lunina.UI
 
         private void Awake()
         {
-            var canvas = UiFactory.CreateCanvas("HudCanvas", transform, 100).transform;
+            _hud = UiFactory.CreateCanvas("HudCanvas", transform, 100);
+            var canvas = _hud.transform;
 
+            _plate = UiFactory.CreateImage("Objective plate", canvas, new Color(.02f,.025f,.06f,.81f),
+                new Vector2(0,1), new Vector2(0,1), new Vector2(20,-118), new Vector2(470,-19));
+            UiFactory.CreateImage("Copper",_plate.transform,Gold,Vector2.zero, new Vector2(.009f,1));
             _objective = UiFactory.CreateText("Objective", canvas, 34, TextAnchor.UpperLeft, PaleColor,
-                new Vector2(0f, 1f), new Vector2(0.5f, 1f), new Vector2(40f, -120f), new Vector2(0f, -30f));
+                new Vector2(0f, 1f), new Vector2(0, 1f), new Vector2(40f, -73f), new Vector2(458f, -27f));
+            _objective.resizeTextForBestFit = true;
+            _objective.resizeTextMinSize = 20;
+            _objective.resizeTextMaxSize = 34;
             _health = UiFactory.CreateText("Health", canvas, 34, TextAnchor.UpperRight, HealthColor,
                 new Vector2(0.5f, 1f), new Vector2(1f, 1f), new Vector2(0f, -120f), new Vector2(-40f, -30f));
             _prompt = UiFactory.CreateText("Prompt", canvas, 32, TextAnchor.MiddleCenter, PaleColor,
@@ -87,7 +98,7 @@ namespace Lunina.UI
 
             _lure = UiFactory.CreateText("Decoy", canvas, 25, TextAnchor.MiddleLeft, Gold,
                 new Vector2(0, 1), new Vector2(.48f, 1), new Vector2(40, -110), new Vector2(0, -70));
-            var meter = UiFactory.CreateImage("Alert", canvas, new Color(.03f, .02f, .05f, .85f),
+            var meter = UiFactory.CreateImage("Alert", canvas, new Color(.22f, .19f, .25f, .95f),
                 new Vector2(.4f, .945f), new Vector2(.6f, .955f));
             _danger = UiFactory.CreateImage("Level", meter.transform, Gold, Vector2.zero, Vector2.up);
             UiFactory.CreateText("Alert label", meter.transform, 20, TextAnchor.MiddleCenter, PaleColor,
@@ -104,7 +115,7 @@ namespace Lunina.UI
 
         private void BuildTitleCard(Transform canvas)
         {
-            var root = UiFactory.CreateRect("Title Card", canvas, new Vector2(0.1f, 0.58f), new Vector2(0.9f, 0.82f));
+            var root = UiFactory.CreateRect("Title Card", canvas, new Vector2(0.1f, 0.515f), new Vector2(0.9f, 0.695f));
             _titleGroup = root.gameObject.AddComponent<CanvasGroup>();
             _titleGroup.alpha = 0f;
             _titleChapter = UiFactory.CreateText("Chapter", root, 40, TextAnchor.LowerCenter, new Color(0.85f, 0.2f, 0.22f),
@@ -176,7 +187,7 @@ namespace Lunina.UI
             rt.anchoredPosition = Vector2.zero;
             _titleRule.localScale = Vector3.one;
 
-            yield return new WaitForSecondsRealtime(1.8f);
+            yield return new WaitForSecondsRealtime(1.15f);
             for (var t = 0f; t < 0.7f; t += Time.unscaledDeltaTime)
             {
                 _titleGroup.alpha = 1f - t / 0.7f;
@@ -291,6 +302,7 @@ namespace Lunina.UI
         // (which report in Start) are never wiped. Clears text left over from the previous scene.
         private void OnSceneLoaded(Scene scene, LoadSceneMode mode)
         {
+            _plate.gameObject.SetActive(scene.name != SceneNames.MountOlympus && scene.name != SceneNames.MainMenu);
             _climber = scene.name == SceneNames.Stairs ? FindObjectOfType<PlatformerController2D>() : null;
             _stealth = FindObjectOfType<PlayerTopDownController>();
             _eyes = FindObjectsOfType<EnemyPerception>();

@@ -7,7 +7,7 @@ using UnityEngine.Tilemaps;
 namespace Lunina.Vfx
 {
     // Hand-drawn masks, shared by every instance. One unit per tile, point sampling at any zoom.
-    internal static class PixelArt
+    internal static partial class PixelArt
     {
         private static readonly Dictionary<string, Sprite> Cache = new Dictionary<string, Sprite>();
         private static Tile _wall;
@@ -123,6 +123,7 @@ namespace Lunina.Vfx
 
         public static void DressScene(Scene scene, LoadSceneMode mode)
         {
+            Decorate(scene.name);
             if (scene.name == SceneNames.MainMenu || scene.name == SceneNames.MountOlympus) return;
             var map = Object.FindObjectOfType<Tilemap>();
             if (map == null) return;

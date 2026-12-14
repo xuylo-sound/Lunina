@@ -24,6 +24,7 @@ namespace Lunina.UI
         private RectTransform _column;
         private Button _resume;
         private Text _journal;
+        private Text _controls;
         private Coroutine _anim;
         private float _savedTimeScale = 1f;
         private static int _unpausedFrame = -10;
@@ -44,7 +45,7 @@ namespace Lunina.UI
             canvas.gameObject.AddComponent<GraphicRaycaster>();
             _group = canvas.gameObject.AddComponent<CanvasGroup>();
 
-            UiFactory.CreateImage("Dim", canvas.transform, new Color(0.03f, 0f, 0.02f, 0.75f), Vector2.zero, Vector2.one).raycastTarget = true;
+            UiFactory.CreateImage("Dim", canvas.transform, new Color(.025f, .019f, .055f, .95f), Vector2.zero, Vector2.one).raycastTarget = true;
             _column = UiFactory.CreateRect("Column", canvas.transform, new Vector2(0.35f, 0.15f), new Vector2(0.65f, 0.85f));
 
             var title = UiFactory.CreateText("Title", _column, 110, TextAnchor.MiddleCenter, new Color(0.85f, 0.12f, 0.12f),
@@ -52,10 +53,8 @@ namespace Lunina.UI
             title.text = "ПАУЗА";
             title.fontStyle = FontStyle.Bold;
 
-            UiFactory.CreateText("Controls", canvas.transform, 27, TextAnchor.MiddleCenter,
-                new Color(.93f, .88f, .77f), new Vector2(.03f, .015f), new Vector2(.97f, .145f)).text =
-                "WASD / стрелки   •   движение      Shift / LB   •   шумный бег      E / Y   •   взять или удерживать у сейфа\n" +
-                "Пробел / A   •   прыжок      J / ЛКМ / X   •   удар по уязвимой зоне      Esc / Start   •   продолжить";
+            _controls = UiFactory.CreateText("Controls", canvas.transform, 27, TextAnchor.MiddleCenter,
+                new Color(.93f, .88f, .77f), new Vector2(.03f, .015f), new Vector2(.97f, .145f));
 
             var journal = UiFactory.CreateImage("Log", canvas.transform, new Color(.06f,.045f,.085f,.96f),
                 new Vector2(.035f,.31f), new Vector2(.31f,.74f)).transform;
@@ -105,6 +104,12 @@ namespace Lunina.UI
         {
             if (IsPaused) return;
             IsPaused = true;
+            _controls.text = _manager.Current.Id switch
+            {
+                GameStateId.Stairs => "A / D   •   движение       Пробел / A   •   прыжок       Ещё раз в воздухе   •   эхо",
+                GameStateId.BossFight => "A / D   •   движение       Пробел / A   •   прыжок       J / ЛКМ / X   •   удар",
+                _ => "WASD   •   движение       Shift / LB   •   бег       E / Y   •   действие       Q / RB   •   приманка"
+            };
             switch (_manager.Current.Id)
             {
                 case GameStateId.BankHeist:
@@ -117,7 +122,10 @@ namespace Lunina.UI
                     _journal.text = "Хранитель узнал меня. Форма заставляет его ловить должников.\n\nПодобрать ключ и найти лестницу. За стеной меня не видно.";
                     break;
                 case GameStateId.Stairs:
-                    _journal.text = $"Монет найдено — {_manager.StairCoins} из 5.\n\nЧетыре откроют дверь. Пятая даст слово всем камерам. Для второго прыжка ещё раз нажми пробел или A.";
+                    string save = PlayerLocator.Current != null &&
+                        PlayerLocator.Current.GetComponent<Lunina.Combat.PlayerHealthRelay>().HasCheckpoint
+                        ? "Точка возврата активна." : "Монета у голубя сохранит позицию.";
+                    _journal.text = $"Монет найдено — {_manager.StairCoins} из 5.\n{save}\n\nЧетыре откроют дверь. Пятая даст слово всем камерам.";
                     break;
                 default:
                     _journal.text = (_manager.PublicLine ? "Общая линия. Папа услышит меня." : "Личная линия. Меня слышит только банк.") +
