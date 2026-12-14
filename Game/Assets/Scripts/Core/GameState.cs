@@ -17,7 +17,7 @@ namespace Lunina.Core
         BossFight,
         GameOver,
         Victory,
-        Ending            // "можно 5 ПЖ?" card, then back to the menu
+        Ending            // "ЛУ СВОБОДЕН" card, then back to the menu
     }
 
     /// <summary>

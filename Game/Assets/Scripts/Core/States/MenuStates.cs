@@ -59,12 +59,12 @@ namespace Lunina.Core.States
     }
 
     /// <summary>
-    /// After the victory text: a full-screen ending card ("можно 5 ПЖ?"). Any key / click / gamepad button
+    /// After the victory text: a full-screen ending card ("ЛУ СВОБОДЕН"). Any key / click / gamepad button
     /// (after a short delay), or a timeout, returns to the main menu.
     /// </summary>
     public sealed class EndingState : GameState
     {
-        public const string EndingText = "можно 5 ПЖ?";
+        public const string EndingText = "ЛУ СВОБОДЕН";
         private const float MinSeconds = 2f;
         private const float MaxSeconds = 12f;
 

@@ -47,6 +47,7 @@ namespace Lunina.Dialogue
         private int _currentPriority = int.MinValue;
         private bool _sequenceActive;
 
+        public int SequenceIndex { get; private set; } = -1;
         public bool IsBusy => _barkRoutine != null || _sequenceActive;
 
         /// <summary>Convenience for gameplay code: publish a subtitle request on the bus.</summary>
@@ -66,6 +67,20 @@ namespace Lunina.Dialogue
             _typing.spatialBlend = 0f;
         }
 
+        public void PauseAudio(bool paused)
+        {
+            if (paused)
+            {
+                _voice2D.Pause();
+                _typing.Pause();
+            }
+            else
+            {
+                _voice2D.UnPause();
+                _typing.UnPause();
+            }
+        }
+
         private void OnEnable() => EventBus.Subscribe<SubtitleRequestEvent>(OnSubtitleRequest);
         private void OnDisable() => EventBus.Unsubscribe<SubtitleRequestEvent>(OnSubtitleRequest);
 
@@ -81,6 +96,10 @@ namespace Lunina.Dialogue
             _body = UiFactory.CreateText("Body", panel.transform, 36, TextAnchor.UpperLeft,
                 new Color(0.92f, 0.9f, 0.84f), Vector2.zero, new Vector2(1f, 0.72f), new Vector2(24f, 12f), new Vector2(-24f, 0f));
 
+            _body.resizeTextForBestFit = true;
+            _body.resizeTextMinSize = 22;
+            _body.resizeTextMaxSize = 35;
+            _body.verticalOverflow = VerticalWrapMode.Truncate;
             _group = canvas.gameObject.AddComponent<CanvasGroup>();
             _group.alpha = 0f;
             _group.blocksRaycasts = false;
@@ -140,8 +159,12 @@ namespace Lunina.Dialogue
 
             StopBarks();
             _sequenceActive = true;
-            foreach (var line in lines)
-                yield return ShowLine(line, null);
+            for (int i = 0; i < lines.Count; i++)
+            {
+                SequenceIndex = i;
+                yield return ShowLine(lines[i], null);
+            }
+            SequenceIndex = -1;
             _sequenceActive = false;
             Hide();
         }
@@ -152,6 +175,7 @@ namespace Lunina.Dialogue
             StopBarks();
             if (_sequenceRoutine != null) StopCoroutine(_sequenceRoutine);
             _sequenceRoutine = null;
+            SequenceIndex = -1;
             _sequenceActive = false;
             _voice2D.Stop();
             Hide();
@@ -191,15 +215,20 @@ namespace Lunina.Dialogue
             StartTypingSound();
             while (elapsed < revealTime)
             {
+                if (PauseMenu.IsPaused) { yield return null; continue; }
                 elapsed += Time.unscaledDeltaTime;
                 var count = Mathf.Clamp(Mathf.FloorToInt(elapsed * speed), 0, text.Length);
-                _body.text = text.Substring(0, count);
+                if (count != _body.text.Length) _body.text = text.Substring(0, count);
                 yield return null;
             }
 
             _body.text = text;
             _typing.Stop();
-            yield return new WaitForSecondsRealtime(Mathf.Max(0f, hold - revealTime));
+            for (float left = Mathf.Max(.65f, hold - revealTime); left > 0f;)
+            {
+                yield return null;
+                if (!PauseMenu.IsPaused) left -= Time.unscaledDeltaTime;
+            }
         }
 
         private void StartTypingSound()

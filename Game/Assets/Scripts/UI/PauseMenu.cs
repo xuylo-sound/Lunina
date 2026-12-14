@@ -51,6 +51,11 @@ namespace Lunina.UI
             title.text = "ПАУЗА";
             title.fontStyle = FontStyle.Bold;
 
+            UiFactory.CreateText("Controls", canvas.transform, 27, TextAnchor.MiddleCenter,
+                new Color(.93f, .88f, .77f), new Vector2(.03f, .015f), new Vector2(.97f, .145f)).text =
+                "WASD / стрелки   •   движение      Shift / LB   •   шумный бег      E / Y   •   взять или удерживать у сейфа\n" +
+                "Пробел / A   •   прыжок      J / ЛКМ / X   •   удар по уязвимой зоне      Esc / Start   •   продолжить";
+
             _resume = UiFactory.CreateButton("Resume", _column, "ПРОДОЛЖИТЬ", new Vector2(0f, 0.6f), new Vector2(1f, 0.72f), Resume);
             UiFactory.CreateButton("Settings", _column, "НАСТРОЙКИ", new Vector2(0f, 0.44f), new Vector2(1f, 0.56f), OpenSettings);
             UiFactory.CreateButton("Restart", _column, "НАЧАТЬ ЗАНОВО", new Vector2(0f, 0.28f), new Vector2(1f, 0.4f), Restart);
@@ -87,6 +92,7 @@ namespace Lunina.UI
         {
             if (IsPaused) return;
             IsPaused = true;
+            _manager.Dialogue.PauseAudio(true);
             _savedTimeScale = Time.timeScale;
             Time.timeScale = 0f;
             _manager.Audio.DuckMusic(0.35f, 0.25f);
@@ -107,6 +113,7 @@ namespace Lunina.UI
         private void Hide(bool restoreTime)
         {
             IsPaused = false;
+            _manager.Dialogue.PauseAudio(false);
             _unpausedFrame = Time.frameCount;
             if (restoreTime) Time.timeScale = _savedTimeScale;
             if (_settings != null && _settings.IsOpen) _settings.Close();

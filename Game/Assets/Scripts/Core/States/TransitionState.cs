@@ -8,7 +8,7 @@ namespace Lunina.Core.States
 {
     /// <summary>
     /// Narrative interstitial between missions: goes to black (instantly or with a fade), loads the
-    /// next scene while the screen is black, plays a subtitle sequence over the black screen, then
+    /// next scene while the screen is black, plays a camera sequence with subtitles, then
     /// hands over to the next mission state (which does its own fade-in).
     /// </summary>
     public class TransitionState : GameState
@@ -56,7 +56,7 @@ namespace Lunina.Core.States
 
             yield return Manager.LoadScene(_nextScene);
             yield return new WaitForSecondsRealtime(_holdSeconds);
-            yield return Manager.Dialogue.PlaySequenceRoutine(Manager.GetNarrative(_sequence));
+            yield return StoryCamera.Play(Manager, _sequence);
 
             Manager.ChangeState(_next);
         }
@@ -100,7 +100,8 @@ namespace Lunina.Core.States
             Manager.Audio.Play(Sfx.Victory);
             if (PlayerLocator.Current != null) VfxService.Play(VfxKind.Confetti, PlayerLocator.Current.position, null, 2f);
             yield return Manager.Fader.FadeOut(2.5f);
-            yield return Manager.Dialogue.PlaySequenceRoutine(Manager.GetNarrative("seq_victory"));
+            Time.timeScale = 0f;
+            yield return StoryCamera.Play(Manager, "seq_victory");
             Manager.ChangeState(GameStateId.Ending);
         }
     }
