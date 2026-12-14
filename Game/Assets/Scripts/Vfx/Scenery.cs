@@ -55,7 +55,7 @@ namespace Lunina.Vfx
                         x+Mathf.RoundToInt(k*Mathf.Sin(a)),y+Mathf.RoundToInt(k*Mathf.Cos(a)),i%5==0?accent:rim);
                 }
                 Line(x,y,x-r/10,y+r*4/5,accent); Line(x,y,x,y+r/2,accent);
-                Line(x,y,x+r/3,y-r/3,rim); Ring(x,y,2,accent,true);
+                Ring(x,y,2,accent,true);
             }
         }
 

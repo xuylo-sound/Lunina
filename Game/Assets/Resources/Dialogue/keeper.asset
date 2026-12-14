@@ -24,7 +24,7 @@ MonoBehaviour:
     Weight: 1
     Cooldown: 30
     Duration: 0
-    AudioName: 
+    AudioName: ""
     Voice: {fileID: 0}
   - Id: k_idle_02
     Context: idle
@@ -37,7 +37,7 @@ MonoBehaviour:
     Weight: 1
     Cooldown: 30
     Duration: 0
-    AudioName: 
+    AudioName: ""
     Voice: {fileID: 0}
   - Id: k_idle_03
     Context: idle
@@ -49,7 +49,7 @@ MonoBehaviour:
     Weight: 0.6
     Cooldown: 40
     Duration: 0
-    AudioName: 
+    AudioName: ""
     Voice: {fileID: 0}
   - Id: k_idle_near_01
     Context: idle_near
@@ -60,7 +60,7 @@ MonoBehaviour:
     Weight: 1
     Cooldown: 25
     Duration: 0
-    AudioName: 
+    AudioName: ""
     Voice: {fileID: 0}
   - Id: k_patrol_01
     Context: patrol
@@ -73,7 +73,7 @@ MonoBehaviour:
     Weight: 1
     Cooldown: 30
     Duration: 0
-    AudioName: 
+    AudioName: ""
     Voice: {fileID: 0}
   - Id: k_patrol_02
     Context: patrol
@@ -86,7 +86,7 @@ MonoBehaviour:
     Weight: 1
     Cooldown: 30
     Duration: 0
-    AudioName: 
+    AudioName: ""
     Voice: {fileID: 0}
   - Id: k_patrol_near_01
     Context: patrol_near
@@ -98,7 +98,7 @@ MonoBehaviour:
     Weight: 1
     Cooldown: 20
     Duration: 0
-    AudioName: 
+    AudioName: ""
     Voice: {fileID: 0}
   - Id: k_patrol_start_01
     Context: patrol_start
@@ -110,7 +110,7 @@ MonoBehaviour:
     Weight: 1
     Cooldown: 15
     Duration: 0
-    AudioName: 
+    AudioName: ""
     Voice: {fileID: 0}
   - Id: k_search_start_01
     Context: search_start
@@ -121,7 +121,7 @@ MonoBehaviour:
     Weight: 1
     Cooldown: 8
     Duration: 0
-    AudioName: 
+    AudioName: ""
     Voice: {fileID: 0}
   - Id: k_search_start_02
     Context: search_start
@@ -132,7 +132,7 @@ MonoBehaviour:
     Weight: 1
     Cooldown: 8
     Duration: 0
-    AudioName: 
+    AudioName: ""
     Voice: {fileID: 0}
   - Id: k_search_01
     Context: search
@@ -145,7 +145,7 @@ MonoBehaviour:
     Weight: 1
     Cooldown: 15
     Duration: 0
-    AudioName: 
+    AudioName: ""
     Voice: {fileID: 0}
   - Id: k_search_02
     Context: search
@@ -157,7 +157,7 @@ MonoBehaviour:
     Weight: 1
     Cooldown: 15
     Duration: 0
-    AudioName: 
+    AudioName: ""
     Voice: {fileID: 0}
   - Id: k_search_near_01
     Context: search_near
@@ -168,7 +168,7 @@ MonoBehaviour:
     Weight: 1
     Cooldown: 10
     Duration: 0
-    AudioName: 
+    AudioName: ""
     Voice: {fileID: 0}
   - Id: k_chase_start_01
     Context: chase_start
@@ -179,7 +179,7 @@ MonoBehaviour:
     Weight: 1
     Cooldown: 6
     Duration: 1.5
-    AudioName: 
+    AudioName: ""
     Voice: {fileID: 0}
   - Id: k_chase_start_02
     Context: chase_start
@@ -190,7 +190,7 @@ MonoBehaviour:
     Weight: 1
     Cooldown: 6
     Duration: 1.5
-    AudioName: 
+    AudioName: ""
     Voice: {fileID: 0}
   - Id: k_chase_01
     Context: chase
@@ -202,7 +202,7 @@ MonoBehaviour:
     Weight: 1
     Cooldown: 8
     Duration: 0
-    AudioName: 
+    AudioName: ""
     Voice: {fileID: 0}
   - Id: k_chase_near_01
     Context: chase_near
@@ -213,7 +213,7 @@ MonoBehaviour:
     Weight: 1
     Cooldown: 6
     Duration: 0
-    AudioName: 
+    AudioName: ""
     Voice: {fileID: 0}
   - Id: k_int_cell_01
     Context: interact_cell
@@ -225,7 +225,7 @@ MonoBehaviour:
     Weight: 1
     Cooldown: 20
     Duration: 0
-    AudioName: 
+    AudioName: ""
     Voice: {fileID: 0}
   - Id: k_int_cell_02
     Context: interact_cell
@@ -237,7 +237,7 @@ MonoBehaviour:
     Weight: 1
     Cooldown: 20
     Duration: 0
-    AudioName: 
+    AudioName: ""
     Voice: {fileID: 0}
   - Id: k_int_grate_01
     Context: interact_grate
@@ -249,7 +249,7 @@ MonoBehaviour:
     Weight: 1
     Cooldown: 20
     Duration: 0
-    AudioName: 
+    AudioName: ""
     Voice: {fileID: 0}
   - Id: k_caught_01
     Context: caught
@@ -260,7 +260,7 @@ MonoBehaviour:
     Weight: 1
     Cooldown: 0
     Duration: 2
-    AudioName: 
+    AudioName: ""
     Voice: {fileID: 0}
   - Id: k_night_0
     Context: patrol
@@ -279,10 +279,11 @@ MonoBehaviour:
   - Id: k_night_1
     Context: patrol
     Speaker: "\u0425\u0420\u0410\u041D\u0418\u0422\u0415\u041B\u042C"
-    Text: "\u041E\u043D\u0430 \u0443\u0436\u0435 \u0432\u0437\u0440\u043E\u0441\u043B\u0430\u044F,
-      \u043D\u0430\u0432\u0435\u0440\u043D\u043E\u0435. \u0410 \u0432 \u0442\u0440\u0443\u0431\u043A\u0435
-      \u0432\u0441\u0451 \u0435\u0449\u0451 \u043D\u0435 \u0432\u044B\u0433\u043E\u0432\u0430\u0440\u0438\u0432\u0430\u0435\u0442
-      \xAB\u0440\xBB."
+    Text: "\u041C\u0430\u043B\u0435\u043D\u044C\u043A\u0438\u043C \u043E\u043D \u0437\u0430\u0441\u044B\u043F\u0430\u043B
+      \u0442\u043E\u043B\u044C\u043A\u043E \u043F\u043E\u0434 \u0442\u0438\u043A\u0430\u043D\u044C\u0435.
+      \u042F \u0434\u0430\u0436\u0435 \u0431\u0443\u0434\u0438\u043B\u044C\u043D\u0438\u043A
+      \u0435\u043C\u0443 \u0432 \u043A\u0440\u043E\u0432\u0430\u0442\u043A\u0443
+      \u0441\u0442\u0430\u0432\u0438\u043B."
     MinAlert: 0
     MaxAlert: 0.35
     Weight: 1

@@ -43,12 +43,19 @@ namespace Lunina.UI
 
         // ---------- Actions (public so tests and other UI can drive them) ----------
 
-        public void Play() => PlayChapter(1);
+        public void Play()
+        {
+            if (_starting || !(GameManager.Instance?.Current is MainMenuState menu)) return;
+            menu.ShowPrologue = true;
+            PlayChapter(1);
+        }
 
         public void PlayChapter(int chapter)
         {
             if (_starting || chapter < 1 || chapter > MissionState.Unlocked) return;
-            _starting = true; // the button itself plays the start sound
+            _starting = true;
+            _mainPage.SetActive(false);
+            _chaptersPage.SetActive(false);
             if (GameManager.Instance != null) GameManager.Instance.ChangeState(Chapters[chapter - 1]);
         }
 

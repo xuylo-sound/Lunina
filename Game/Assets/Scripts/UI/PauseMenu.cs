@@ -24,6 +24,8 @@ namespace Lunina.UI
         private RectTransform _column;
         private Button _resume;
         private Text _journal;
+        private Text _evidenceTitle;
+        private Text _evidence;
         private Text _controls;
         private Coroutine _anim;
         private float _savedTimeScale = 1f;
@@ -68,6 +70,22 @@ namespace Lunina.UI
             _journal.resizeTextMinSize = 17;
             _journal.resizeTextMaxSize = 30;
 
+            var file = UiFactory.CreateImage("Evidence",canvas.transform,new Color(.045f,.055f,.095f,.96f),
+                new Vector2(.69f,.31f),new Vector2(.965f,.74f)).transform;
+            var mint = new Color(.49f,.87f,.80f);
+            UiFactory.CreateImage("Line",file,mint,new Vector2(.08f,.77f),new Vector2(.3f,.778f));
+            _evidenceTitle = UiFactory.CreateText("Source",file,28,TextAnchor.MiddleLeft,mint,
+                new Vector2(.08f,.79f),new Vector2(.94f,.99f));
+            _evidence = UiFactory.CreateText("Transcript",file,29,TextAnchor.UpperLeft,Color.white,
+                new Vector2(.08f,.06f),new Vector2(.92f,.71f));
+            foreach (var t in new[] {_evidenceTitle,_evidence})
+            {
+                t.verticalOverflow=VerticalWrapMode.Truncate;
+                t.resizeTextMinSize=17;
+                t.resizeTextMaxSize=t.fontSize;
+                t.resizeTextForBestFit=true;
+            }
+
             _resume = UiFactory.CreateButton("Resume", _column, "ПРОДОЛЖИТЬ", new Vector2(0f, 0.6f), new Vector2(1f, 0.72f), Resume);
             UiFactory.CreateButton("Settings", _column, "НАСТРОЙКИ", new Vector2(0f, 0.44f), new Vector2(1f, 0.56f), OpenSettings);
             UiFactory.CreateButton("Restart", _column, "НАЧАТЬ ЗАНОВО", new Vector2(0f, 0.28f), new Vector2(1f, 0.4f), Restart);
@@ -110,6 +128,15 @@ namespace Lunina.UI
                 GameStateId.BossFight => "A / D   •   движение       Пробел / A   •   прыжок       J / ЛКМ / X   •   удар",
                 _ => "WASD   •   движение       Shift / LB   •   бег       E / Y   •   действие       Q / RB   •   приманка"
             };
+            // The archive is limited to what Lou has uncovered in this chapter.
+            (_evidenceTitle.text, _evidence.text) = _manager.Current.Id switch
+            {
+                GameStateId.BankHeist => ("01   /   ЗАЯВКА № 17", "Лу, мастер связи. Башня Банка минут.\n\nЖалоба жильцов — третью ночь часы стоят на 23:59. В трубках слышен чужой разговор."),
+                GameStateId.Alleys => ("02   /   НАКЛАДНАЯ", "Три мешка. На пломбах моё имя.\n\nПолучатель — архив под башней. Фургон для перевозки должников. Пассажирское место одно."),
+                GameStateId.Dungeon => ("03   /   ЛИЧНОЕ ДЕЛО", "Часовщик. Повторный набор номера сына. Счёт исчерпан.\n\nНазначен Хранителем. Снять форму разрешается после отказа от повтора."),
+                GameStateId.Stairs => ("04   /   ЗАПИСКА ОТЦА", "Лу, у нас в камерах нет кнопки отбоя. Директор оставил её у себя на Олимпе.\n\nВключи громкую связь. Тогда мы сами сможем сказать «нет»."),
+                _ => ("05   /   ПРИКАЗ № 1", "Последнее слово каждого звонка хранить отдельно. При повторе выдавать запись до обрыва.\n\nПодпись — Колосс, директор Банка минут.")
+            };
             switch (_manager.Current.Id)
             {
                 case GameStateId.BankHeist:
@@ -119,7 +146,7 @@ namespace Lunina.UI
                     _journal.text = "На каждой купюре дата исчезновения папы. Зачем им моё имя?\n\nТри мешка. Фургон на северо-востоке. Прожектор не слышит приманку.";
                     break;
                 case GameStateId.Dungeon:
-                    _journal.text = "Хранитель узнал меня. Форма заставляет его ловить должников.\n\nПодобрать ключ и найти лестницу. За стеной меня не видно.";
+                    _journal.text = "Хранитель — мой отец. Пока на нём форма, он обязан меня ловить.\n\nПодобрать ключ и найти лестницу. За стеной меня не видно.";
                     break;
                 case GameStateId.Stairs:
                     string save = PlayerLocator.Current != null &&

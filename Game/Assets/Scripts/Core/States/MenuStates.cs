@@ -52,9 +52,12 @@ namespace Lunina.Core.States
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         private static void ResetOnLoad() => _booted = false;
 
+        public bool ShowPrologue { get; set; }
+
         public override IEnumerator Exit()
         {
             yield return Manager.Fader.FadeOut(0.6f);
+            if (ShowPrologue) yield return Prologue.Play(Manager);
         }
     }
 
