@@ -46,6 +46,14 @@ namespace Lunina.Combat
             Current = maxHealth;
         }
 
+        public void Revive()
+        {
+            if (!IsDead) return;
+            Current = maxHealth;
+            _invulnerableUntil = Time.time + 1.5f;
+            Changed?.Invoke(Current, maxHealth);
+        }
+
         public bool TakeDamage(int amount, Vector2 sourcePosition)
         {
             if (IsDead || amount <= 0 || Time.time < _invulnerableUntil) return false;

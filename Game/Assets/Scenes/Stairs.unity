@@ -7130,6 +7130,7 @@ MonoBehaviour:
   hasAccent: 1
   popupText: "+1 \u041A\u0423\u0420\u0421"
   popupColor: {r: 1, g: 0.85, b: 0.3, a: 1}
+  checkpoint: 1
   collectOnTouch: 1
 --- !u!58 &1372845937
 CircleCollider2D:

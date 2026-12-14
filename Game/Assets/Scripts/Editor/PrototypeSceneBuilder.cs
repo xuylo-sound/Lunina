@@ -543,7 +543,7 @@ namespace Lunina.EditorTools
                     {
                         var coin = CreateCollectible("монета курса", "coin", 1, p, new Color(1f, 0.8f, 0.25f)).GetComponent<Collectible>();
                         coin.ConfigureFeedback(Sfx.Coin, "+1 КУРС", new Color(1f, 0.85f, 0.3f));
-                        coin.CollectOnTouch(); // no Interactor in the platformer: run through coins
+                        coin.CollectOnTouch(row == 24); // no Interactor in the platformer: run through coins
                         CreateLight("Coin Glint", null, Light2D.LightType.Point, new Color(1f, 0.8f, 0.3f), 0.7f, 1.4f).transform.position = p;
                         break;
                     }

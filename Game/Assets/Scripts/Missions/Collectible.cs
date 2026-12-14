@@ -1,4 +1,5 @@
 using Lunina.Audio;
+using Lunina.Combat;
 using Lunina.Core;
 using Lunina.Player;
 using Lunina.Vfx;
@@ -36,7 +37,13 @@ namespace Lunina.Missions
         [Tooltip("Picked up by walking into it (platformer levels have no Interactor).")]
         [SerializeField] private bool collectOnTouch;
 
-        public void CollectOnTouch() => collectOnTouch = true;
+        [SerializeField] private bool checkpoint;
+        public bool IsCheckpoint => checkpoint;
+        public void CollectOnTouch(bool savePosition = false)
+        {
+            collectOnTouch = true;
+            checkpoint = savePosition;
+        }
 
         private void OnTriggerEnter2D(Collider2D other)
         {
@@ -56,6 +63,10 @@ namespace Lunina.Missions
 
         public void Interact(Interactor interactor)
         {
+            if (!isActiveAndEnabled) return;
+            // The central coin sits over a safe, fixed platform in the shaft.
+            if (checkpoint && PlayerLocator.Current != null)
+                PlayerLocator.Current.GetComponent<PlayerHealthRelay>()?.SaveCheckpoint(transform.position);
             if (pickupSound != null) AudioService.Instance?.Play(pickupSound);
             else AudioService.Instance?.Play(Sfx.TakeLoot);
             if (hasAccent) AudioService.Instance?.Play(accentSound);

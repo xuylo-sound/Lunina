@@ -1,4 +1,6 @@
+using System.Collections;
 using Lunina.Audio;
+using Lunina.Vfx;
 using Lunina.Core;
 using UnityEngine;
 
@@ -35,6 +37,35 @@ namespace Lunina.Combat
             EventBus.Publish(new PlayerHealthChangedEvent { Current = current, Max = max });
         }
 
-        private void OnDied() => EventBus.Publish(new PlayerDefeatedEvent { Cause = defeatCause });
+        private Vector2? _checkpoint;
+        public bool HasCheckpoint => _checkpoint.HasValue;
+
+        public void SaveCheckpoint(Vector2 location)
+        {
+            if (HasCheckpoint || gameObject.scene.name != SceneNames.Stairs) return;
+            _checkpoint = location;
+            AudioService.PlayCue(Sfx.Checkpoint);
+            VfxService.Popup("ТОЧКА ВОЗВРАТА", location + Vector2.up, Color.cyan, .85f);
+        }
+
+        private void OnDied()
+        {
+            if (_checkpoint.HasValue) StartCoroutine(Respawn(_checkpoint.Value));
+            else EventBus.Publish(new PlayerDefeatedEvent { Cause = defeatCause });
+        }
+
+        private IEnumerator Respawn(Vector2 position)
+        {
+            // Wait for the hazard to finish applying knockback. No reload: collected coins stay collected.
+            yield return new WaitForFixedUpdate();
+            var body = GetComponent<Rigidbody2D>();
+            body.position = position;
+            body.transform.position = position; // Sync the interpolated visual pose before notifying the HUD.
+            body.velocity = Vector2.zero;
+            _health.Revive();
+            AudioService.PlayCue(Sfx.Whoosh);
+            VfxService.Play(VfxKind.Unlock, position);
+            VfxService.Popup("СВЯЗЬ ВОССТАНОВЛЕНА", position, Color.cyan, .85f);
+        }
     }
 }

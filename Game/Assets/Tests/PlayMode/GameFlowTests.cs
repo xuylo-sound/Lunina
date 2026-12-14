@@ -50,6 +50,36 @@ namespace Lunina.Tests
             PlayerPrefs.Save();
         }
 
+        [UnityTest, Timeout(35000)]
+        public IEnumerator Checkpoint_SurvivesDamageButNotRestart()
+        {
+            var gm = GameManager.Instance;
+            gm.ChangeState(GameStateId.Stairs);
+            yield return WaitFor(() => gm.Current?.Id == GameStateId.Stairs && !gm.IsTransitioning, 15, "stairs ready");
+            var coin = Array.Find(Object.FindObjectsOfType<Collectible>(), c => c.IsCheckpoint);
+            Assert.NotNull(coin);
+            var position = (Vector2)coin.transform.position;
+            Teleport(position);
+            yield return WaitFor(() => gm.StairCoins == 1, 2, "checkpoint collected by touch");
+            var hero = PlayerLocator.Current;
+            var health = hero.GetComponent<Health>();
+            Assert.IsTrue(hero.GetComponent<PlayerHealthRelay>().HasCheckpoint);
+            Teleport(new Vector2(3f, -41f));
+            Assert.IsTrue(health.TakeDamage(health.Max, Vector2.zero));
+            yield return WaitFor(() => !health.IsDead, 2, "checkpoint revival");
+            Assert.Less(Vector2.Distance(hero.position, position), .25f);
+            Assert.AreEqual(health.Max, health.Current);
+            Assert.AreEqual(1, gm.StairCoins);
+            Assert.IsFalse(coin.gameObject.activeSelf);
+            gm.ForceReloadNextScene = true;
+            gm.ChangeState(GameStateId.Stairs);
+            yield return WaitFor(() => !gm.IsTransitioning && PlayerLocator.Current != hero, 12, "restart");
+            Assert.AreEqual(0, gm.StairCoins);
+            Assert.IsFalse(PlayerLocator.Current.GetComponent<PlayerHealthRelay>().HasCheckpoint);
+            gm.ChangeState(GameStateId.MainMenu);
+            yield return WaitFor(() => !gm.IsTransitioning, 10, "back to menu");
+        }
+
         [UnityTest, Timeout(70000)]
         public IEnumerator PersonalLine_FourCoins_RestoresAfterVictory()
         {
