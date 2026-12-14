@@ -26,7 +26,6 @@ namespace Lunina.EditorTools
             ("CHIKATILO", "Keeper", true),   // dungeon antagonist
             ("BOSS", "Boss", false),         // Mount Olympus boss body (photo, smooth filtering)
             ("hit", "Hit", false),           // punch visual in the boss arena
-            ("DONATE", "Donate", false),     // optional shop picture; a drawn card is used if absent
         };
 
         private static readonly string[] SourceFolderNames = { "perosnalsource", "personalsource" };

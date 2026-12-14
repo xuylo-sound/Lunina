@@ -157,7 +157,7 @@ namespace Lunina.EditorTools
             "########################",
         };
 
-        private static Sprite _square, _circle, _triangle, _heart;
+        private static Sprite _square, _circle, _triangle;
         private static Material _particleSoft;
         private static Tile _wallTile;
         private static Material _unlitMaterial;
@@ -228,8 +228,7 @@ namespace Lunina.EditorTools
 
             CreateEmbers("Embers", new Vector2(0f, -1f), new Vector2(20f, 10f), 10f);
 
-            var menu = new GameObject("Main Menu").AddComponent<MainMenuController>();
-            menu.Configure(CharacterArtImporter.Load("Donate"), _heart);
+            new GameObject("Main Menu").AddComponent<MainMenuController>();
 
             return SaveScene(scene, SceneNames.MainMenu);
         }
@@ -1139,14 +1138,6 @@ namespace Lunina.EditorTools
             {
                 var halfWidth = (1f - v) * 0.5f;
                 return Mathf.Clamp01((halfWidth - Mathf.Abs(u - 0.5f)) * 128f);
-            }, FilterMode.Bilinear);
-
-            // Heart for the shop's donation card: (x^2 + y^2 - 1)^3 - x^2 y^3 <= 0.
-            _heart = MakeSprite("Heart", 128, (u, v) =>
-            {
-                float x = (u - 0.5f) * 2.6f, y = (v - 0.45f) * 2.6f;
-                var f = Mathf.Pow(x * x + y * y - 1f, 3f) - x * x * y * y * y;
-                return Mathf.Clamp01(-f * 40f);
             }, FilterMode.Bilinear);
 
             // Particle materials in Resources so VfxService can load them in builds.

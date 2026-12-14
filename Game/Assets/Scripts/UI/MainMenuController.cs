@@ -1,6 +1,8 @@
 using System.Collections;
 using Lunina.Audio;
 using Lunina.Core;
+using Lunina.Core.States;
+using UnityEngine.InputSystem;
 using Lunina.Utils;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -9,37 +11,24 @@ using UnityEngine.UI;
 
 namespace Lunina.UI
 {
-    /// <summary>
-    /// Main menu UI (built in code, like the rest of the UI): title, ИГРАТЬ / НАСТРОЙКИ / МАГАЗИН / ВЫХОД, and a shop page
-    /// with the donation picture and "donation alert xuyloexe". Works with mouse, keyboard and gamepad
-    /// through the Input System UI module. The hero and the Keeper standing behind him are scene objects.
-    /// The title breathes and glitches now and then; the buttons slide in one after another.
-    /// </summary>
+    /// <summary>Start a new run or revisit a chapter reached on this device.</summary>
     public sealed class MainMenuController : MonoBehaviour
     {
-        public const string DonationLabel = "donation alert xuyloexe";
-
         [SerializeField] private string title = "LUNINA";
-        [Tooltip("Optional full donation picture (perosnalsource/DONATE*.png). If empty, a heart card is drawn.")]
-        [SerializeField] private Sprite donationPicture;
-        [SerializeField] private Sprite heartSprite;
-
+        private static readonly GameStateId[] Chapters = {
+            GameStateId.BankHeist, GameStateId.Alleys, GameStateId.Dungeon,
+            GameStateId.Stairs, GameStateId.BossFight
+        };
+        private readonly Button[] _chapters = new Button[Chapters.Length];
         private GameObject _mainPage;
-        private GameObject _shopPage;
+        private GameObject _chaptersPage;
         private Button _playButton;
-        private Button _shopBackButton;
         private Text _title;
         private RectTransform[] _mainButtons;
         private float _nextGlitch;
         private bool _starting;
 
-        public bool ShopOpen => _shopPage != null && _shopPage.activeSelf;
-
-        public void Configure(Sprite donation, Sprite heart)
-        {
-            donationPicture = donation;
-            heartSprite = heart;
-        }
+        public bool ChaptersOpen => _chaptersPage != null && _chaptersPage.activeSelf;
 
         private void Awake()
         {
@@ -48,17 +37,19 @@ namespace Lunina.UI
             canvas.gameObject.AddComponent<GraphicRaycaster>();
 
             BuildMainPage(canvas);
-            BuildShopPage(canvas);
-            CloseShop();
+            BuildChaptersPage(canvas);
+            CloseChapters();
         }
 
         // ---------- Actions (public so tests and other UI can drive them) ----------
 
-        public void Play()
+        public void Play() => PlayChapter(1);
+
+        public void PlayChapter(int chapter)
         {
-            if (_starting) return;
+            if (_starting || chapter < 1 || chapter > MissionState.Unlocked) return;
             _starting = true; // the button itself plays the start sound
-            if (GameManager.Instance != null) GameManager.Instance.ChangeState(GameStateId.BankHeist);
+            if (GameManager.Instance != null) GameManager.Instance.ChangeState(Chapters[chapter - 1]);
         }
 
         public void OpenSettings()
@@ -74,17 +65,17 @@ namespace Lunina.UI
             });
         }
 
-        public void OpenShop()
+        public void OpenChapters()
         {
             _mainPage.SetActive(false);
-            _shopPage.SetActive(true);
+            _chaptersPage.SetActive(true);
             AudioService.PlayCue(Sfx.UiOpen);
-            Select(_shopBackButton);
+            Select(_chapters[MissionState.Unlocked - 1]);
         }
 
-        public void CloseShop()
+        public void CloseChapters()
         {
-            _shopPage.SetActive(false);
+            _chaptersPage.SetActive(false);
             _mainPage.SetActive(true);
             Select(_playButton);
         }
@@ -111,6 +102,9 @@ namespace Lunina.UI
 
         private void Update()
         {
+            if (ChaptersOpen && !_starting &&
+                (Keyboard.current?.escapeKey.wasPressedThisFrame == true || Gamepad.current?.buttonEast.wasPressedThisFrame == true))
+                CloseChapters();
             if (_title == null) return;
             // Slow breathing glow, and every few seconds a horror flicker with a jolt.
             var t = Time.unscaledTime;
@@ -151,62 +145,46 @@ namespace Lunina.UI
 
             _playButton = UiFactory.CreateButton("Play", page, "ИГРАТЬ", new Vector2(0.62f, 0.53f), new Vector2(0.87f, 0.62f), Play, clickSound: Sfx.UiStart);
             var settings = UiFactory.CreateButton("Settings", page, "НАСТРОЙКИ", new Vector2(0.62f, 0.42f), new Vector2(0.87f, 0.51f), OpenSettings);
-            var shop = UiFactory.CreateButton("Shop", page, "МАГАЗИН", new Vector2(0.62f, 0.31f), new Vector2(0.87f, 0.4f), OpenShop);
+            var chapters = UiFactory.CreateButton("Chapters", page, "ГЛАВЫ", new Vector2(0.62f, 0.31f), new Vector2(0.87f, 0.4f), OpenChapters);
             var quit = UiFactory.CreateButton("Quit", page, "ВЫХОД", new Vector2(0.62f, 0.2f), new Vector2(0.87f, 0.29f), Quit, clickSound: Sfx.UiBack);
             _mainButtons = new[]
             {
-                (RectTransform)_playButton.transform, (RectTransform)settings.transform, (RectTransform)shop.transform, (RectTransform)quit.transform,
+                (RectTransform)_playButton.transform, (RectTransform)settings.transform, (RectTransform)chapters.transform, (RectTransform)quit.transform,
             };
         }
 
-        private void BuildShopPage(Transform canvas)
+        private void BuildChaptersPage(Transform canvas)
         {
-            _shopPage = UiFactory.CreateRect("ShopPage", canvas, Vector2.zero, Vector2.one).gameObject;
-            var page = _shopPage.transform;
+            _chaptersPage = UiFactory.CreateRect("ChaptersPage", canvas, Vector2.zero, Vector2.one).gameObject;
+            var page = _chaptersPage.transform;
 
             UiFactory.CreateImage("Dim", page, new Color(0f, 0f, 0f, 0.7f), Vector2.zero, Vector2.one);
             var header = UiFactory.CreateText("Header", page, 90, TextAnchor.MiddleCenter, new Color(0.93f, 0.9f, 0.84f),
                 new Vector2(0.2f, 0.84f), new Vector2(0.8f, 0.96f));
-            header.text = "МАГАЗИН";
+            header.text = "ГЛАВЫ";
             header.fontStyle = FontStyle.Bold;
 
-            BuildDonationPicture(page);
-
-            var label = UiFactory.CreateText("DonationLabel", page, 54, TextAnchor.MiddleCenter, new Color(1f, 0.82f, 0.3f),
-                new Vector2(0.15f, 0.2f), new Vector2(0.85f, 0.28f));
-            label.text = DonationLabel;
-
-            _shopBackButton = UiFactory.CreateButton("Back", page, "НАЗАД", new Vector2(0.4f, 0.05f), new Vector2(0.6f, 0.14f), CloseShop,
-                clickSound: Sfx.UiBack);
-        }
-
-        /// <summary>The "поддержать донатом" picture: the supplied image if any, otherwise a drawn card.</summary>
-        private void BuildDonationPicture(Transform page)
-        {
-            var frame = UiFactory.CreateImage("DonationPicture", page, new Color(1f, 0.82f, 0.3f),
-                new Vector2(0.3f, 0.31f), new Vector2(0.7f, 0.82f));
-
-            if (donationPicture != null)
+            string[] names = { "Ограбление", "Подворотни", "Подземелье", "Шепчущая лестница", "Олимп" };
+            for (int i = 0; i < names.Length; i++)
             {
-                frame.sprite = donationPicture;
-                frame.color = Color.white;
-                frame.preserveAspect = true;
-                return;
+                int chapter = i + 1;
+                float y = .69f - .105f * i;
+                bool available = chapter <= MissionState.Unlocked;
+                var label = $"{chapter:00}     " + (available ? names[i] : "Закрыто");
+                var button = UiFactory.CreateButton("Chapter " + chapter, page, label,
+                    new Vector2(.27f, y), new Vector2(.73f, y + .085f),
+                    () => PlayChapter(chapter), clickSound: Sfx.UiStart);
+                var palette = button.colors;
+                palette.disabledColor = new Color(.13f, .12f, .16f, .9f);
+                button.colors = palette;
+                button.interactable = available;
+                if (!available) button.GetComponentInChildren<Text>().color = new Color(.64f, .6f, .63f);
+                _chapters[i] = button;
             }
-
-            // Drawn card: gold frame, dark-red plate, big heart, caption.
-            UiFactory.CreateImage("Plate", frame.transform, new Color(0.45f, 0.04f, 0.07f), Vector2.zero, Vector2.one,
-                new Vector2(10f, 10f), new Vector2(-10f, -10f));
-            var heart = UiFactory.CreateImage("Heart", frame.transform, new Color(1f, 0.25f, 0.3f),
-                new Vector2(0.28f, 0.34f), new Vector2(0.72f, 0.9f));
-            heart.sprite = heartSprite;
-            heart.preserveAspect = true;
-            heart.gameObject.AddComponent<Shadow>().effectDistance = new Vector2(6f, -6f);
-
-            var caption = UiFactory.CreateText("Caption", frame.transform, 58, TextAnchor.MiddleCenter, new Color(1f, 0.92f, 0.75f),
-                new Vector2(0.04f, 0.06f), new Vector2(0.96f, 0.32f));
-            caption.text = "ПОДДЕРЖАТЬ\nДОНАТОМ";
-            caption.fontStyle = FontStyle.Bold;
+            UiFactory.CreateText("Hint", page, 28, TextAnchor.MiddleCenter, Color.white,
+                new Vector2(.1f, .16f), new Vector2(.9f, .24f)).text = "Прогресс сохраняется в начале каждой главы";
+            UiFactory.CreateButton("Back", page, "НАЗАД", new Vector2(.4f, .05f), new Vector2(.6f, .14f),
+                CloseChapters, clickSound: Sfx.UiBack);
         }
 
         private static void Select(Selectable selectable) => UiButtonFx.SelectSilently(selectable);

@@ -26,6 +26,27 @@ namespace Lunina.Tests
     /// </summary>
     public sealed class GameFlowTests
     {
+        private int _chapter;
+        private float _music, _shake;
+
+        [SetUp]
+        public void SaveProgress()
+        {
+            _chapter = PlayerPrefs.GetInt("Lunina.Chapter", -1);
+            _music = GameSettings.MusicVolume;
+            _shake = GameSettings.ScreenShake;
+        }
+
+        [TearDown]
+        public void RestoreProgress()
+        {
+            if (_chapter < 0) PlayerPrefs.DeleteKey("Lunina.Chapter");
+            else PlayerPrefs.SetInt("Lunina.Chapter", _chapter);
+            GameSettings.SetMusicVolume(_music);
+            GameSettings.SetScreenShake(_shake);
+            PlayerPrefs.Save();
+        }
+
         [UnityTest, Timeout(300000)]
         public IEnumerator FullFlow_Heist_Alleys_Dungeon_Stairs_Boss()
         {
@@ -65,12 +86,13 @@ namespace Lunina.Tests
             Assert.IsTrue(System.Array.Exists(Object.FindObjectsOfType<SpriteRenderer>(), r => r.sprite != null && r.sprite.name == "Keeper"), "Keeper behind the hero");
             Assert.IsTrue(System.Array.Exists(Object.FindObjectsOfType<SpriteRenderer>(), r => r.sprite != null && r.sprite.name == "Hero"), "hero in the menu");
 
-            menu.OpenShop();
-            Assert.IsTrue(menu.ShopOpen);
-            Assert.IsTrue(System.Array.Exists(Object.FindObjectsOfType<Text>(), t => t.text == "donation alert xuyloexe"), "donation label");
-            Assert.IsTrue(System.Array.Exists(Object.FindObjectsOfType<Text>(), t => t.text.Contains("ДОНАТОМ")), "donation picture");
-            menu.CloseShop();
-            Assert.IsFalse(menu.ShopOpen);
+            menu.OpenChapters();
+            Assert.IsTrue(menu.ChaptersOpen);
+            for (int i = 1; i <= 5; i++)
+                Assert.AreEqual(i <= Lunina.Core.States.MissionState.Unlocked,
+                    GameObject.Find("Chapter " + i).GetComponent<UnityEngine.UI.Button>().interactable);
+            menu.CloseChapters();
+            Assert.IsFalse(menu.ChaptersOpen);
 
             // Settings from the menu: a change applies at once and survives in the model.
             menu.OpenSettings();
@@ -80,7 +102,7 @@ namespace Lunina.Tests
             GameSettings.SetScreenShake(0f);
             gm.Settings.Close();
             Assert.IsFalse(gm.Settings.IsOpen);
-            GameSettings.ResetToDefaults();
+            GameSettings.SetScreenShake(1f);
             Assert.AreEqual(1f, GameSettings.ScreenShake, 1e-4f);
 
             // ---------- Mission 1: bank heist ----------
@@ -97,6 +119,8 @@ namespace Lunina.Tests
             Assert.IsTrue(PauseMenu.IsPaused);
             Assert.AreEqual(0f, Time.timeScale, "pause freezes time");
             Assert.AreEqual(Vector2.zero, Object.FindObjectOfType<InputReader>().Move, "no gameplay input while paused");
+            var stealth = Object.FindObjectOfType<PlayerTopDownController>();
+            Assert.IsFalse(stealth.TryLure(), "no lure during pause");
             gm.Pause.Resume();
             Assert.IsFalse(PauseMenu.IsPaused);
             Assert.AreEqual(1f, Time.timeScale, "resume restores time");
@@ -113,6 +137,9 @@ namespace Lunina.Tests
             Teleport(startPosition);
             yield return new WaitForSeconds(0.2f);
 
+            Assert.IsTrue(stealth.TryLure(), "throw a lure down the starting corridor");
+            Assert.IsFalse(stealth.TryLure(), "cannot throw again during cooldown");
+            Assert.Greater(stealth.LureRemaining, 0f);
             Object.FindObjectOfType<Vault>().Interact(interactor);
             foreach (var loot in Object.FindObjectsOfType<Collectible>()) loot.Interact(interactor);
             Assert.IsTrue(tracker.IsComplete, "loose loot + vault gold should meet the quota");
@@ -120,10 +147,16 @@ namespace Lunina.Tests
             Teleport(exit.transform.position);
             yield return WaitFor(() => gm.Current?.Id == GameStateId.BankToAlleys, 5, "out through the service door");
 
+            yield return WaitFor(() => GameObject.Find("Cinema") != null && gm.Fader.Alpha < .5f, 20, "camera sequence");
+            Assert.AreEqual(0f, Time.timeScale);
+            Assert.GreaterOrEqual(gm.Dialogue.SequenceIndex, 0);
+
             // ---------- Intermediate level A: alleys ----------
             yield return WaitFor(() => gm.Current?.Id == GameStateId.Alleys && Active(SceneNames.Alleys) && PlayerLocator.Current != null, 40, "alleys");
             yield return WaitFor(() => Time.timeScale > 0.99f, 5, "gameplay to resume after the transition");
             yield return WaitFor(() => gm.Audio.CurrentMusic == lib.MusicForLevel(1), 5, "heist music continues in the alleys");
+            Assert.IsNull(GameObject.Find("Cinema"));
+            Assert.GreaterOrEqual(Lunina.Core.States.MissionState.Unlocked, 2);
             var searchlights = Object.FindObjectsOfType<Searchlight>();
             Assert.AreEqual(3, searchlights.Length, "three searchlights");
             Assert.AreEqual(2, Object.FindObjectsOfType<EnemyAI>().Length, "two guards");
@@ -267,7 +300,7 @@ namespace Lunina.Tests
 
             // ---------- Ending card, then back to the menu ----------
             yield return WaitFor(() => gm.Current?.Id == GameStateId.Ending, 60, "ending");
-            Assert.AreEqual("можно 5 ПЖ?", gm.Fader.Caption);
+            Assert.AreEqual("ЛУ СВОБОДЕН", gm.Fader.Caption);
             yield return WaitFor(() => gm.Current?.Id == GameStateId.MainMenu && Active(SceneNames.MainMenu), 30, "back to the menu");
             Assert.AreEqual(string.Empty, gm.Fader.Caption);
         }

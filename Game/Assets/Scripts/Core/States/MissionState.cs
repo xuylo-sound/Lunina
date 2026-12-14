@@ -10,6 +10,9 @@ namespace Lunina.Core.States
     /// </summary>
     public abstract class MissionState : GameState
     {
+        private const string ProgressKey = "Lunina.Chapter";
+        public static int Unlocked => Mathf.Clamp(PlayerPrefs.GetInt(ProgressKey, 1), 1, 5);
+
         protected MissionState(GameManager manager) : base(manager) { }
 
         protected abstract string SceneName { get; }
@@ -32,6 +35,11 @@ namespace Lunina.Core.States
             EventBus.Subscribe<PlayerDefeatedEvent>(OnPlayerDefeated);
 
             yield return Manager.LoadScene(SceneName);
+            if (Chapter > Unlocked)
+            {
+                PlayerPrefs.SetInt(ProgressKey, Chapter);
+                PlayerPrefs.Save();
+            }
             Time.timeScale = 1f; // world wakes up as the fade-in starts
             Manager.Audio.Play(Sfx.StartLevel);
             Manager.Audio.PlayMusic(Manager.Audio.Library != null ? Manager.Audio.Library.MusicForLevel(MusicTrack) : null);
