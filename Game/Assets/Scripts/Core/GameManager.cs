@@ -19,7 +19,7 @@ namespace Lunina.Core
     /// scene loads, so pressing Play in any mission scene starts that mission directly.
     ///
     /// Flow: MainMenu -> BankHeist -> BankToAlleys -> Alleys -> HeistToDungeon (abrupt cut) -> Dungeon
-    /// -> DungeonToStairs -> Stairs -> StairsToMountain -> BossFight -> Victory -> Ending ("можно 5 ПЖ?") -> MainMenu,
+    /// -> DungeonToStairs -> Stairs -> StairsToMountain -> BossFight -> Victory -> Ending ("ЛУ СВОБОДЕН") -> MainMenu,
     /// with GameOver looping back to the failed mission. Also owns the settings and pause menus, post-processing
     /// and the persistent EventSystem the menus navigate with.
     /// </summary>
@@ -80,8 +80,11 @@ namespace Lunina.Core
             Pause.Configure(this, Settings);
             _narrative = Resources.Load<DialogueDatabase>("Dialogue/narrative");
 
+            SceneManager.sceneLoaded += PixelArt.DressScene;
             RegisterStates();
         }
+
+        private void OnDestroy() => SceneManager.sceneLoaded -= PixelArt.DressScene;
 
         private void RegisterStates()
         {

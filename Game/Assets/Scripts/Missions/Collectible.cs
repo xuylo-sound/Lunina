@@ -23,6 +23,8 @@ namespace Lunina.Missions
         [SerializeField] private string popupText = "";
         [SerializeField] private Color popupColor = new Color(1f, 0.85f, 0.3f);
 
+        private void Awake() => PixelArt.DressItem(GetComponent<SpriteRenderer>());
+
         public string Prompt => $"Взять: {itemName}";
 
         public void Configure(string newName, int newValue)
