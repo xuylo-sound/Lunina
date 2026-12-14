@@ -1,0 +1,26 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1045 &1
+EditorBuildSettings:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Scenes:
+  - enabled: 1
+    path: Assets/Scenes/MainMenu.unity
+    guid: 42cc832f19a7bd5498719952ce95c635
+  - enabled: 1
+    path: Assets/Scenes/BankHeist.unity
+    guid: e3e51847644bd96408186ee612bbd30a
+  - enabled: 1
+    path: Assets/Scenes/Alleys.unity
+    guid: ee35b805cb55797458a1f88036545655
+  - enabled: 1
+    path: Assets/Scenes/Dungeon.unity
+    guid: e75b51e1940b4b14fbfc67e34a1ed26c
+  - enabled: 1
+    path: Assets/Scenes/Stairs.unity
+    guid: 3ce291a8690859548891c263c42cc9b6
+  - enabled: 1
+    path: Assets/Scenes/MountOlympus.unity
+    guid: c390efb452ca7894086faeeec1a77996
+  m_configObjects: {}

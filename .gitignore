@@ -1,0 +1,23 @@
+# Unity generated
+Game/[Ll]ibrary/
+Game/[Tt]emp/
+Game/[Oo]bj/
+Game/[Bb]uild/
+Game/[Bb]uilds/
+Game/[Ll]ogs/
+Game/[Uu]ser[Ss]ettings/
+Game/MemoryCaptures/
+Game/*.csproj
+Game/*.sln
+Game/*.user
+Game/*.pidb
+Game/*.suo
+Game/*.userprefs
+Game/.vs/
+Game/.idea/
+Game/.vscode/
+
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini

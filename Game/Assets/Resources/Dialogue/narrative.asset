@@ -1,0 +1,354 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1256e3434067f92488f7faddae0a3902, type: 3}
+  m_Name: narrative
+  m_EditorClassIdentifier: 
+  entries:
+  - Id: heist_01
+    Context: seq_heist_intro
+    Speaker: "\u0420\u0410\u0426\u0418\u042F"
+    Text: "\u041B\u0443, \u043F\u0440\u0438\u0451\u043C. \u0425\u0440\u0430\u043D\u0438\u043B\u0438\u0449\u0435
+      \u0432 \u0433\u043B\u0443\u0431\u0438\u043D\u0435 \u0437\u0430\u043B\u0430.
+      \u0412\u043E\u0437\u044C\u043C\u0438 \u043F\u044F\u0442\u044C \u043C\u0435\u0448\u043A\u043E\u0432
+      \u0434\u0435\u043D\u0435\u0433 \u0438 \u043E\u0434\u0438\u043D \u043C\u0435\u0448\u043E\u043A
+      \u0442\u0438\u0448\u0438\u043D\u044B, \u0435\u0441\u043B\u0438 \u0437\u0430\u0432\u0435\u0437\u043B\u0438."
+    MinAlert: 0
+    MaxAlert: 1
+    Weight: 1
+    Cooldown: 0
+    Duration: 5
+    AudioName: 
+    Voice: {fileID: 0}
+  - Id: heist_02
+    Context: seq_heist_intro
+    Speaker: "\u0420\u0410\u0426\u0418\u042F"
+    Text: "\u0417\u0430\u0436\u043C\u0438 E \u0443 \u0434\u0432\u0435\u0440\u0438
+      \u0445\u0440\u0430\u043D\u0438\u043B\u0438\u0449\u0430. \u0414\u0432\u0435\u0440\u044C
+      \u0431\u043E\u0438\u0442\u0441\u044F \u0449\u0435\u043A\u043E\u0442\u043A\u0438,
+      \u043D\u043E \u0432\u0438\u0434\u0443 \u043D\u0435 \u043F\u043E\u0434\u0430\u0451\u0442."
+    MinAlert: 0
+    MaxAlert: 1
+    Weight: 1
+    Cooldown: 0
+    Duration: 4
+    AudioName: 
+    Voice: {fileID: 0}
+  - Id: alley_01
+    Context: seq_alley
+    Speaker: "\u0420\u0410\u0426\u0418\u042F"
+    Text: "\u041B\u0443, \u0442\u044B \u0432\u044B\u0448\u0435\u043B \u0447\u0435\u0440\u0435\u0437
+      \u0441\u043B\u0443\u0436\u0435\u0431\u043D\u044B\u0439. \u041C\u0435\u0448\u043E\u043A
+      \u043F\u043E\u0440\u0432\u0430\u043B\u0441\u044F. \u0414\u0435\u043D\u044C\u0433\u0438
+      \u0440\u0430\u0437\u0431\u0435\u0436\u0430\u043B\u0438\u0441\u044C \u043F\u043E
+      \u043F\u043E\u0434\u0432\u043E\u0440\u043E\u0442\u043D\u044F\u043C."
+    MinAlert: 0
+    MaxAlert: 1
+    Weight: 1
+    Cooldown: 0
+    Duration: 4.5
+    AudioName: 
+    Voice: {fileID: 0}
+  - Id: alley_02
+    Context: seq_alley
+    Speaker: "\u0420\u0410\u0426\u0418\u042F"
+    Text: "\u0421\u043E\u0431\u0435\u0440\u0438 \u0442\u0440\u0438 \u043C\u0435\u0448\u043A\u0430.
+      \u041E\u043D\u0438 \u0433\u043B\u0443\u043F\u044B\u0435, \u043D\u043E \u0431\u044B\u0441\u0442\u0440\u044B\u0435.
+      \u041A\u0430\u043A \u0442\u044B, \u0442\u043E\u043B\u044C\u043A\u043E \u043C\u0435\u0448\u043A\u0438."
+    MinAlert: 0
+    MaxAlert: 1
+    Weight: 1
+    Cooldown: 0
+    Duration: 4
+    AudioName: 
+    Voice: {fileID: 0}
+  - Id: alley_intro_01
+    Context: seq_alley_intro
+    Speaker: "\u0420\u0410\u0426\u0418\u042F"
+    Text: "\u041D\u0435 \u0441\u043C\u043E\u0442\u0440\u0438 \u0432 \u043F\u0440\u043E\u0436\u0435\u043A\u0442\u043E\u0440\u044B.
+      \u041E\u043D\u0438 \u043E\u0431\u0438\u0434\u0447\u0438\u0432\u044B\u0435 \u0438
+      \u0441\u0440\u0430\u0437\u0443 \u0437\u043E\u0432\u0443\u0442 \u043C\u0430\u043C\u0443.
+      \u041C\u0430\u043C\u0430 \u0443 \u043D\u0438\u0445 - \u0413\u0411\u0420."
+    MinAlert: 0
+    MaxAlert: 1
+    Weight: 1
+    Cooldown: 0
+    Duration: 4.5
+    AudioName: 
+    Voice: {fileID: 0}
+  - Id: alley_intro_02
+    Context: seq_alley_intro
+    Speaker: "\u0420\u0410\u0426\u0418\u042F"
+    Text: "\u041B\u0443\u0436\u0438 \u0433\u0440\u043E\u043C\u043A\u0438\u0435. \u041E\u0431\u0445\u043E\u0434\u0438.
+      \u0424\u0443\u0440\u0433\u043E\u043D \u0436\u0434\u0451\u0442 \u0432 \u0441\u0435\u0432\u0435\u0440\u043E-\u0432\u043E\u0441\u0442\u043E\u0447\u043D\u043E\u043C
+      \u0443\u0433\u043B\u0443. \u0412\u043E\u0434\u0438\u0442\u0435\u043B\u044C
+      \u0435\u0441\u0442 \u043C\u0430\u043D\u043D\u0443\u044E \u043A\u0430\u0448\u0443."
+    MinAlert: 0
+    MaxAlert: 1
+    Weight: 1
+    Cooldown: 0
+    Duration: 4.5
+    AudioName: 
+    Voice: {fileID: 0}
+  - Id: wake_01
+    Context: seq_wake
+    Speaker: 
+    Text: ...
+    MinAlert: 0
+    MaxAlert: 1
+    Weight: 1
+    Cooldown: 0
+    Duration: 2
+    AudioName: 
+    Voice: {fileID: 0}
+  - Id: wake_02
+    Context: seq_wake
+    Speaker: "\u041B\u0423"
+    Text: "\u0424\u0443\u0440\u0433\u043E\u043D. \u0421\u0438\u0440\u0435\u043D\u044B.
+      \u041F\u043E\u0447\u0435\u043C\u0443 \u0444\u0443\u0440\u0433\u043E\u043D \u043F\u0430\u0445
+      \u043C\u0430\u043D\u043D\u043E\u0439 \u043A\u0430\u0448\u0435\u0439 \u0438
+      \u0431\u0430\u0431\u0443\u0448\u043A\u0438\u043D\u044B\u043C \u0441\u0435\u0440\u0432\u0430\u043D\u0442\u043E\u043C?"
+    MinAlert: 0
+    MaxAlert: 1
+    Weight: 1
+    Cooldown: 0
+    Duration: 4
+    AudioName: 
+    Voice: {fileID: 0}
+  - Id: wake_03
+    Context: seq_wake
+    Speaker: "\u041B\u0423"
+    Text: "\u042D\u0442\u043E \u043D\u0435 \u0444\u0443\u0440\u0433\u043E\u043D.
+      \u042D\u0442\u043E \u043F\u043E\u0434\u0437\u0435\u043C\u0435\u043B\u044C\u0435.
+      \u0425\u043E\u0442\u044F \u0443 \u0444\u0443\u0440\u0433\u043E\u043D\u0430
+      \u0442\u043E\u0436\u0435 \u0431\u044B\u043B\u0438 \u0441\u0442\u0435\u043D\u044B,
+      \u0442\u0430\u043A \u0447\u0442\u043E \u044F \u043D\u0435 \u0443\u0432\u0435\u0440\u0435\u043D."
+    MinAlert: 0
+    MaxAlert: 1
+    Weight: 1
+    Cooldown: 0
+    Duration: 4.5
+    AudioName: 
+    Voice: {fileID: 0}
+  - Id: wake_04
+    Context: seq_wake
+    Speaker: ???
+    Text: "\u0422\u044B \u0443\u043A\u0440\u0430\u043B \u0434\u0435\u043D\u044C\u0433\u0438.
+      \u0410 \u0434\u0435\u043D\u044C\u0433\u0438 \u0443\u043A\u0440\u0430\u043B\u0438
+      \u0442\u0435\u0431\u044F. \u0422\u0435\u043F\u0435\u0440\u044C \u0432\u044B
+      \u043A\u0432\u0438\u0442\u044B, \u043D\u043E \u0432\u0430\u0441 \u043F\u043E-\u043F\u0440\u0435\u0436\u043D\u0435\u043C\u0443
+      \u0434\u0432\u043E\u0435."
+    MinAlert: 0
+    MaxAlert: 1
+    Weight: 1
+    Cooldown: 0
+    Duration: 4.5
+    AudioName: 
+    Voice: {fileID: 0}
+  - Id: wake_05
+    Context: seq_wake
+    Speaker: "\u041B\u0423"
+    Text: "\u0412 \u043A\u0430\u0440\u043C\u0430\u043D\u0435 \u043A\u043B\u044E\u0447
+      \u043E\u0442 \u043A\u0432\u0430\u0440\u0442\u0438\u0440\u044B, \u043A\u043E\u0442\u043E\u0440\u043E\u0439
+      \u0443 \u043C\u0435\u043D\u044F \u043D\u0435\u0442. \u0418 \u043A\u0432\u0438\u0442\u0430\u043D\u0446\u0438\u044F
+      \u0437\u0430 \u043D\u0435\u0451. \u041E\u043F\u043B\u0430\u0447\u0435\u043D\u043E
+      \u0434\u043E 2097 \u0433\u043E\u0434\u0430."
+    MinAlert: 0
+    MaxAlert: 1
+    Weight: 1
+    Cooldown: 0
+    Duration: 4.5
+    AudioName: 
+    Voice: {fileID: 0}
+  - Id: wake_06
+    Context: seq_wake
+    Speaker: "\u0413\u041E\u041B\u041E\u0421 \u0418\u0417 \u0421\u0422\u0415\u041D\u042B"
+    Text: "\u041D\u0435 \u0432\u043E\u043B\u043D\u0443\u0439\u0441\u044F. \u0417\u0434\u0435\u0441\u044C
+      \u0432\u0441\u0435\u043C \u0432\u044B\u0434\u0430\u044E\u0442 \u043F\u043E
+      \u043E\u0434\u043D\u043E\u043C\u0443 \u0441\u0442\u0440\u0430\u0445\u0443 \u0438
+      \u0447\u0430\u0439\u043D\u043E\u0439 \u043B\u043E\u0436\u043A\u0435."
+    MinAlert: 0
+    MaxAlert: 1
+    Weight: 1
+    Cooldown: 0
+    Duration: 4
+    AudioName: 
+    Voice: {fileID: 0}
+  - Id: stairs_01
+    Context: seq_stairs
+    Speaker: "\u041B\u0423"
+    Text: "\u041A\u043B\u044E\u0447 \u043F\u043E\u0434\u043E\u0448\u0451\u043B. \u0417\u0430
+      \u0434\u0432\u0435\u0440\u044C\u044E \u043B\u0435\u0441\u0442\u043D\u0438\u0446\u0430.
+      \u041E\u043D\u0430 \u0443\u0445\u043E\u0434\u0438\u0442 \u0432\u0432\u0435\u0440\u0445,
+      \u0430 \u043F\u043E\u0442\u043E\u043C \u0435\u0449\u0451 \u043D\u0435\u043C\u043D\u043E\u0433\u043E
+      \u0432\u0432\u0435\u0440\u0445, \u0438\u0437 \u0432\u0435\u0436\u043B\u0438\u0432\u043E\u0441\u0442\u0438."
+    MinAlert: 0
+    MaxAlert: 1
+    Weight: 1
+    Cooldown: 0
+    Duration: 5
+    AudioName: 
+    Voice: {fileID: 0}
+  - Id: stairs_02
+    Context: seq_stairs
+    Speaker: "\u0413\u041E\u041B\u041E\u0421 \u041B\u0415\u0421\u0422\u041D\u0418\u0426\u042B"
+    Text: "\u0414\u043E\u0431\u0440\u043E \u043F\u043E\u0436\u0430\u043B\u043E\u0432\u0430\u0442\u044C.
+      \u0421\u0442\u0443\u043F\u0435\u043D\u044C\u043A\u0438 \u043F\u043B\u0430\u0442\u043D\u044B\u0435.
+      \u041F\u0440\u0438\u043D\u0438\u043C\u0430\u0435\u043C \u0442\u043E\u043B\u044C\u043A\u043E
+      \u043C\u043E\u043D\u0435\u0442\u044B \u043A\u0443\u0440\u0441\u0430."
+    MinAlert: 0
+    MaxAlert: 1
+    Weight: 1
+    Cooldown: 0
+    Duration: 4.5
+    AudioName: 
+    Voice: {fileID: 0}
+  - Id: stairs_intro_01
+    Context: seq_stairs_intro
+    Speaker: "\u0413\u041E\u041B\u041E\u0421 \u041B\u0415\u0421\u0422\u041D\u0418\u0426\u042B"
+    Text: "\u0421\u043E\u0431\u0435\u0440\u0438 \u0447\u0435\u0442\u044B\u0440\u0435
+      \u043C\u043E\u043D\u0435\u0442\u044B \u043A\u0443\u0440\u0441\u0430. \u0411\u0435\u0437
+      \u043D\u0438\u0445 \u043D\u0430\u0432\u0435\u0440\u0445\u0443 \u043D\u0435
+      \u043E\u0442\u043A\u0440\u044B\u0432\u0430\u044E\u0442: \u0444\u0435\u0439\u0441-\u043A\u043E\u043D\u0442\u0440\u043E\u043B\u044C."
+    MinAlert: 0
+    MaxAlert: 1
+    Weight: 1
+    Cooldown: 0
+    Duration: 4.5
+    AudioName: 
+    Voice: {fileID: 0}
+  - Id: stairs_intro_02
+    Context: seq_stairs_intro
+    Speaker: "\u0413\u041E\u041B\u041E\u0421 \u041B\u0415\u0421\u0422\u041D\u0418\u0426\u042B"
+    Text: "\u041A\u0438\u0440\u043F\u0438\u0447\u0438 \u0441\u0432\u0435\u0440\u0445\u0443
+      - \u044D\u0442\u043E \u043D\u0435 \u0443\u0433\u0440\u043E\u0437\u0430. \u042D\u0442\u043E
+      \u043E\u0431\u0440\u0430\u0442\u043D\u0430\u044F \u0441\u0432\u044F\u0437\u044C."
+    MinAlert: 0
+    MaxAlert: 1
+    Weight: 1
+    Cooldown: 0
+    Duration: 3.5
+    AudioName: 
+    Voice: {fileID: 0}
+  - Id: ascend_01
+    Context: seq_ascend
+    Speaker: "\u041B\u0423"
+    Text: "\u041B\u0435\u0441\u0442\u043D\u0438\u0446\u0430 \u043A\u043E\u043D\u0447\u0438\u043B\u0430\u0441\u044C.
+      \u041F\u043E\u0441\u043B\u0435\u0434\u043D\u044F\u044F \u0441\u0442\u0443\u043F\u0435\u043D\u044C\u043A\u0430
+      \u0448\u0435\u043F\u043D\u0443\u043B\u0430 \u043A\u0443\u0440\u0441 \u0434\u043E\u043B\u043B\u0430\u0440\u0430.
+      \u041A\u0443\u0440\u0441 \u0443\u043F\u0430\u043B. \u042F \u043F\u043E\u0434\u043D\u044F\u043B\u0441\u044F."
+    MinAlert: 0
+    MaxAlert: 1
+    Weight: 1
+    Cooldown: 0
+    Duration: 5
+    AudioName: 
+    Voice: {fileID: 0}
+  - Id: ascend_02
+    Context: seq_ascend
+    Speaker: "\u041B\u0423"
+    Text: "\u041C\u0438\u043C\u043E \u043F\u0440\u043E\u043B\u0435\u0442\u0435\u043B
+      \u0433\u043E\u043B\u0443\u0431\u044C \u0432 \u0433\u0430\u043B\u0441\u0442\u0443\u043A\u0435.
+      \u041E\u043D \u0441\u043A\u0430\u0437\u0430\u043B: \xAB\u042F \u0442\u043E\u0436\u0435
+      \u043A\u043E\u0433\u0434\u0430-\u0442\u043E \u0431\u044B\u043B \u043B\u0435\u0441\u0442\u043D\u0438\u0446\u0435\u0439\xBB."
+    MinAlert: 0
+    MaxAlert: 1
+    Weight: 1
+    Cooldown: 0
+    Duration: 4.5
+    AudioName: 
+    Voice: {fileID: 0}
+  - Id: ascend_03
+    Context: seq_ascend
+    Speaker: "\u041B\u0423"
+    Text: "\u041D\u0430 \u0432\u0435\u0440\u0448\u0438\u043D\u0435 \u0441\u0442\u043E\u0438\u0442
+      \u043C\u0443\u0436\u0447\u0438\u043D\u0430 \u0432 \u043A\u0435\u043F\u043A\u0435.
+      \u041F\u043E\u0434 \u043F\u0438\u0434\u0436\u0430\u043A\u043E\u043C \u0443
+      \u043D\u0435\u0433\u043E \u0432\u043E\u0441\u0435\u043C\u044C \u0442\u0435\u0440\u0430\u0431\u0430\u0439\u0442
+      \u043D\u0435\u043D\u0430\u0432\u0438\u0441\u0442\u0438."
+    MinAlert: 0
+    MaxAlert: 1
+    Weight: 1
+    Cooldown: 0
+    Duration: 4.5
+    AudioName: 
+    Voice: {fileID: 0}
+  - Id: ascend_04
+    Context: seq_ascend
+    Speaker: "\u0413\u041E\u041B\u041E\u0421 \u0413\u041E\u0420\u042B"
+    Text: "\u041E\u043D \u0437\u0430\u043F\u0438\u0441\u0430\u043B \u043D\u0430 \u044D\u0442\u0438
+      \u0434\u0438\u0441\u043A\u0438 \u0432\u0441\u0435 \u0442\u0432\u043E\u0438
+      \u0433\u0440\u0435\u0445\u0438. \u0412 \u0434\u0432\u0443\u0445 \u043A\u043E\u043F\u0438\u044F\u0445.
+      \u041E\u0434\u043D\u0443 - \u043D\u0430 \u043E\u0431\u043B\u0430\u043A\u043E.
+      \u041E\u0431\u043B\u0430\u043A\u043E \u043E\u0431\u0438\u0434\u0435\u043B\u043E\u0441\u044C."
+    MinAlert: 0
+    MaxAlert: 1
+    Weight: 1
+    Cooldown: 0
+    Duration: 5
+    AudioName: 
+    Voice: {fileID: 0}
+  - Id: gameover_01
+    Context: seq_gameover
+    Speaker: 
+    Text: "\u0421\u043D\u043E\u0432\u0430. \u0412\u0440\u0435\u043C\u044F \u0432\u0435\u0440\u043D\u0443\u043B\u043E\u0441\u044C
+      \u0437\u0430 \u0437\u0430\u0431\u044B\u0442\u044B\u043C \u0437\u043E\u043D\u0442\u0438\u043A\u043E\u043C."
+    MinAlert: 0
+    MaxAlert: 1
+    Weight: 1
+    Cooldown: 0
+    Duration: 3
+    AudioName: 
+    Voice: {fileID: 0}
+  - Id: victory_01
+    Context: seq_victory
+    Speaker: "\u041B\u0423"
+    Text: "\u041E\u043D \u0440\u0443\u0445\u043D\u0443\u043B, \u0438 \u0438\u0437
+      \u043F\u0438\u0434\u0436\u0430\u043A\u0430 \u0432\u044B\u0441\u044B\u043F\u0430\u043B\u0438\u0441\u044C
+      \u0436\u0451\u0441\u0442\u043A\u0438\u0435 \u0434\u0438\u0441\u043A\u0438.
+      \u041D\u0430 \u0432\u0441\u0435\u0445 \u043E\u0434\u043D\u043E \u0438 \u0442\u043E
+      \u0436\u0435: \u0444\u043E\u0442\u043E \u043A\u043E\u0442\u0430 \u0432 \u0448\u0430\u043F\u043A\u0435-\u0443\u0448\u0430\u043D\u043A\u0435."
+    MinAlert: 0
+    MaxAlert: 1
+    Weight: 1
+    Cooldown: 0
+    Duration: 5
+    AudioName: 
+    Voice: {fileID: 0}
+  - Id: victory_02
+    Context: seq_victory
+    Speaker: "\u041B\u0423"
+    Text: "\u0414\u0435\u043D\u044C\u0433\u0438 \u044F \u0442\u0430\u043A \u0438
+      \u043D\u0435 \u043F\u043E\u0442\u0440\u0430\u0442\u0438\u043B. \u041A\u0443\u043F\u0438\u043B
+      \u043D\u0430 \u043D\u0438\u0445 \u0435\u0449\u0451 \u043E\u0434\u043D\u0443
+      \u0433\u043E\u0440\u0443. \u041D\u0430 \u0432\u0441\u044F\u043A\u0438\u0439
+      \u0441\u043B\u0443\u0447\u0430\u0439."
+    MinAlert: 0
+    MaxAlert: 1
+    Weight: 1
+    Cooldown: 0
+    Duration: 4.5
+    AudioName: 
+    Voice: {fileID: 0}
+  - Id: victory_03
+    Context: seq_victory
+    Speaker: 
+    Text: "\u041A\u041E\u041D\u0415\u0426 \u041F\u0420\u041E\u0422\u041E\u0422\u0418\u041F\u0410.
+      \u0414\u0418\u0421\u041A\u0418 \u041E\u0422\u0424\u041E\u0420\u041C\u0410\u0422\u0418\u0420\u041E\u0412\u0410\u041D\u042B.
+      \u041A\u041E\u0422 \u0412 \u041F\u041E\u0420\u042F\u0414\u041A\u0415."
+    MinAlert: 0
+    MaxAlert: 1
+    Weight: 1
+    Cooldown: 0
+    Duration: 4
+    AudioName: 
+    Voice: {fileID: 0}
+  runtimeSource: {fileID: 0}

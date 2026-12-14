@@ -1,0 +1,257 @@
+using System.Collections;
+using Lunina.Audio;
+using Lunina.Core;
+using Lunina.Utils;
+using UnityEngine;
+using UnityEngine.SceneManagement;
+using UnityEngine.UI;
+
+namespace Lunina.UI
+{
+    /// <summary>
+    /// Minimal gameplay HUD driven entirely by EventBus events: objective counter,
+    /// interaction prompt (with hold progress) and player health. Also the presentation beats:
+    /// the chapter title card when a level starts, a punch on objective progress, the
+    /// "ЦЕЛЬ ВЫПОЛНЕНА" banner, and a shake + red flash on the health pips when hurt.
+    /// </summary>
+    public sealed class HudUI : MonoBehaviour
+    {
+        private static readonly Color PaleColor = new Color(0.9f, 0.88f, 0.8f);
+        private static readonly Color Gold = new Color(1f, 0.82f, 0.3f);
+        private static readonly Color HealthColor = new Color(0.85f, 0.2f, 0.25f);
+
+        private Text _objective;
+        private Text _prompt;
+        private Image _promptProgress;
+        private Text _health;
+
+        private CanvasGroup _titleGroup;
+        private Text _titleChapter;
+        private Text _titleName;
+        private RectTransform _titleRule;
+        private CanvasGroup _bannerGroup;
+        private Text _banner;
+
+        private Coroutine _titleRoutine, _bannerRoutine, _objectivePunch, _healthShake;
+        private int _lastObjective = -1;
+        private int _lastHealth = int.MaxValue;
+        private bool _objectiveDone;
+        private Vector2 _healthOrigin;
+
+        private void Awake()
+        {
+            var canvas = UiFactory.CreateCanvas("HudCanvas", transform, 100).transform;
+
+            _objective = UiFactory.CreateText("Objective", canvas, 34, TextAnchor.UpperLeft, PaleColor,
+                new Vector2(0f, 1f), new Vector2(0.5f, 1f), new Vector2(40f, -120f), new Vector2(0f, -30f));
+            _health = UiFactory.CreateText("Health", canvas, 34, TextAnchor.UpperRight, HealthColor,
+                new Vector2(0.5f, 1f), new Vector2(1f, 1f), new Vector2(0f, -120f), new Vector2(-40f, -30f));
+            _prompt = UiFactory.CreateText("Prompt", canvas, 32, TextAnchor.MiddleCenter, PaleColor,
+                new Vector2(0.3f, 0.3f), new Vector2(0.7f, 0.36f));
+
+            var barBg = UiFactory.CreateImage("PromptBar", canvas, new Color(0f, 0f, 0f, 0.6f),
+                new Vector2(0.42f, 0.285f), new Vector2(0.58f, 0.295f));
+            _promptProgress = UiFactory.CreateImage("Fill", barBg.transform, PaleColor, Vector2.zero, new Vector2(0f, 1f));
+
+            _healthOrigin = _health.rectTransform.anchoredPosition;
+            BuildTitleCard(canvas);
+            BuildBanner(canvas);
+
+            _objective.text = _prompt.text = _health.text = string.Empty;
+            barBg.gameObject.SetActive(false);
+        }
+
+        private void BuildTitleCard(Transform canvas)
+        {
+            var root = UiFactory.CreateRect("Title Card", canvas, new Vector2(0.1f, 0.58f), new Vector2(0.9f, 0.82f));
+            _titleGroup = root.gameObject.AddComponent<CanvasGroup>();
+            _titleGroup.alpha = 0f;
+            _titleChapter = UiFactory.CreateText("Chapter", root, 40, TextAnchor.LowerCenter, new Color(0.85f, 0.2f, 0.22f),
+                new Vector2(0f, 0.62f), new Vector2(1f, 1f));
+            _titleChapter.fontStyle = FontStyle.Bold;
+            _titleName = UiFactory.CreateText("Name", root, 104, TextAnchor.MiddleCenter, new Color(0.95f, 0.92f, 0.85f),
+                new Vector2(0f, 0.1f), new Vector2(1f, 0.66f));
+            _titleName.fontStyle = FontStyle.Bold;
+            _titleRule = UiFactory.CreateImage("Rule", root, new Color(0.85f, 0.2f, 0.22f), new Vector2(0.3f, 0.04f), new Vector2(0.7f, 0.06f)).rectTransform;
+        }
+
+        private void BuildBanner(Transform canvas)
+        {
+            var plate = UiFactory.CreateImage("Banner", canvas, new Color(0f, 0f, 0f, 0.55f), new Vector2(0f, 0.7f), new Vector2(1f, 0.78f));
+            _bannerGroup = plate.gameObject.AddComponent<CanvasGroup>();
+            _bannerGroup.alpha = 0f;
+            _banner = UiFactory.CreateText("Text", plate.transform, 54, TextAnchor.MiddleCenter, Gold, Vector2.zero, Vector2.one);
+            _banner.fontStyle = FontStyle.Bold;
+        }
+
+        private void OnEnable()
+        {
+            EventBus.Subscribe<ObjectiveProgressEvent>(OnObjective);
+            EventBus.Subscribe<InteractionPromptEvent>(OnPrompt);
+            EventBus.Subscribe<PlayerHealthChangedEvent>(OnHealth);
+            SceneManager.sceneLoaded += OnSceneLoaded;
+        }
+
+        private void OnDisable()
+        {
+            EventBus.Unsubscribe<ObjectiveProgressEvent>(OnObjective);
+            EventBus.Unsubscribe<InteractionPromptEvent>(OnPrompt);
+            EventBus.Unsubscribe<PlayerHealthChangedEvent>(OnHealth);
+            SceneManager.sceneLoaded -= OnSceneLoaded;
+        }
+
+        // ---------- Title card ----------
+
+        /// <summary>"ГЛАВА 2" over "ПОДВОРОТНИ": slides up, the rule grows, holds, fades. Played as a level starts.</summary>
+        public void ShowTitle(string chapter, string title)
+        {
+            if (string.IsNullOrEmpty(title)) return;
+            if (_titleRoutine != null) StopCoroutine(_titleRoutine);
+            _titleRoutine = StartCoroutine(TitleRoutine(chapter, title));
+        }
+
+        public string CurrentTitle => _titleGroup.alpha > 0f ? _titleName.text : string.Empty;
+
+        private IEnumerator TitleRoutine(string chapter, string title)
+        {
+            _titleChapter.text = chapter;
+            _titleName.text = title;
+            AudioService.PlayCue(Sfx.LevelTitle);
+            var rt = (RectTransform)_titleGroup.transform;
+
+            for (var t = 0f; t < 0.6f; t += Time.unscaledDeltaTime)
+            {
+                var k = t / 0.6f;
+                _titleGroup.alpha = Mathf.Clamp01(k * 2f);
+                rt.anchoredPosition = new Vector2(0f, Mathf.Lerp(-40f, 0f, Tween.Evaluate(Ease.OutBack, k)));
+                _titleRule.localScale = new Vector3(Tween.Evaluate(Ease.OutQuad, k), 1f, 1f);
+                _titleName.color = Color.Lerp(new Color(1f, 0.3f, 0.25f), new Color(0.95f, 0.92f, 0.85f), k);
+                yield return null;
+            }
+            _titleGroup.alpha = 1f;
+            rt.anchoredPosition = Vector2.zero;
+            _titleRule.localScale = Vector3.one;
+
+            yield return new WaitForSecondsRealtime(1.8f);
+            for (var t = 0f; t < 0.7f; t += Time.unscaledDeltaTime)
+            {
+                _titleGroup.alpha = 1f - t / 0.7f;
+                rt.anchoredPosition = new Vector2(0f, t * 30f);
+                yield return null;
+            }
+            _titleGroup.alpha = 0f;
+            _titleRoutine = null;
+        }
+
+        // ---------- Objective ----------
+
+        private void OnObjective(ObjectiveProgressEvent e)
+        {
+            _objective.text = e.Required > 0 ? $"{e.Label}: {e.Current}/{e.Required}" : e.Label;
+
+            var complete = e.Required == 0 && !string.IsNullOrEmpty(e.Label);
+            if (complete && !_objectiveDone && _lastObjective >= 0) ShowBanner("ЦЕЛЬ ВЫПОЛНЕНА");
+            if (e.Current > _lastObjective && _lastObjective >= 0 || complete && !_objectiveDone && _lastObjective >= 0)
+                Restart(ref _objectivePunch, Punch(_objective, Gold, PaleColor));
+
+            _objectiveDone = complete;
+            _lastObjective = e.Required > 0 ? e.Current : int.MaxValue;
+        }
+
+        private void ShowBanner(string text)
+        {
+            _banner.text = text;
+            Restart(ref _bannerRoutine, BannerRoutine());
+        }
+
+        private IEnumerator BannerRoutine()
+        {
+            var rt = (RectTransform)_bannerGroup.transform;
+            for (var t = 0f; t < 0.3f; t += Time.unscaledDeltaTime)
+            {
+                var k = t / 0.3f;
+                _bannerGroup.alpha = k;
+                rt.localScale = new Vector3(1f, Tween.Evaluate(Ease.OutBack, k), 1f);
+                yield return null;
+            }
+            _bannerGroup.alpha = 1f;
+            rt.localScale = Vector3.one;
+            yield return new WaitForSecondsRealtime(1.6f);
+            for (var t = 0f; t < 0.4f; t += Time.unscaledDeltaTime)
+            {
+                _bannerGroup.alpha = 1f - t / 0.4f;
+                yield return null;
+            }
+            _bannerGroup.alpha = 0f;
+            _bannerRoutine = null;
+        }
+
+        /// <summary>Scale punch with a colour flash that fades back.</summary>
+        private static IEnumerator Punch(Text text, Color flash, Color rest)
+        {
+            var rt = text.rectTransform;
+            for (var t = 0f; t < 0.35f; t += Time.unscaledDeltaTime)
+            {
+                var k = t / 0.35f;
+                rt.localScale = Vector3.one * (1f + 0.25f * Mathf.Sin(k * Mathf.PI) * (1f - k));
+                text.color = Color.Lerp(flash, rest, k);
+                yield return null;
+            }
+            rt.localScale = Vector3.one;
+            text.color = rest;
+        }
+
+        // ---------- Prompt and health ----------
+
+        private void OnPrompt(InteractionPromptEvent e)
+        {
+            _prompt.text = e.Text ?? string.Empty;
+            var showBar = !string.IsNullOrEmpty(e.Text) && e.Progress >= 0f;
+            var bar = _promptProgress.rectTransform.parent.gameObject;
+            bar.SetActive(showBar);
+            if (showBar) _promptProgress.rectTransform.anchorMax = new Vector2(Mathf.Clamp01(e.Progress), 1f);
+        }
+
+        // Pips for small pools, a number for large ones (keeps the Text mesh tiny).
+        private void OnHealth(PlayerHealthChangedEvent e)
+        {
+            _health.text = e.Max <= 12
+                ? new string('■', Mathf.Max(0, e.Current)) + new string('□', Mathf.Max(0, e.Max - e.Current))
+                : $"ЗДОРОВЬЕ {e.Current}/{e.Max}";
+            if (e.Current < _lastHealth && _lastHealth != int.MaxValue) Restart(ref _healthShake, ShakeHealth());
+            _lastHealth = e.Current;
+        }
+
+        private IEnumerator ShakeHealth()
+        {
+            var rt = _health.rectTransform;
+            var origin = _healthOrigin;
+            for (var t = 0f; t < 0.4f; t += Time.unscaledDeltaTime)
+            {
+                var k = 1f - t / 0.4f;
+                rt.anchoredPosition = origin + Random.insideUnitCircle * 10f * k;
+                _health.color = Color.Lerp(HealthColor, Color.white, k);
+                yield return null;
+            }
+            rt.anchoredPosition = origin;
+            _health.color = HealthColor;
+        }
+
+        private void Restart(ref Coroutine routine, IEnumerator next)
+        {
+            if (routine != null) StopCoroutine(routine);
+            routine = StartCoroutine(next);
+        }
+
+        // sceneLoaded fires after the new scene's Awake/OnEnable but before Start, so publishers
+        // (which report in Start) are never wiped. Clears text left over from the previous scene.
+        private void OnSceneLoaded(Scene scene, LoadSceneMode mode)
+        {
+            _objective.text = _health.text = string.Empty;
+            _lastObjective = -1;
+            _lastHealth = int.MaxValue;
+            _objectiveDone = false;
+            OnPrompt(default);
+        }
+    }
+}

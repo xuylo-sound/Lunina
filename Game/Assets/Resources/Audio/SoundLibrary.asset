@@ -1,0 +1,409 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fee769d7149077f43a6ae6a6b1ee298a, type: 3}
+  m_Name: SoundLibrary
+  m_EditorClassIdentifier: 
+  StartLevel:
+    Clips:
+    - {fileID: 8300000, guid: 3c8cfc708967f644383788e8a8544287, type: 3}
+    Volume: 0.9
+    PitchJitter: 0
+    MaxSeconds: 0
+    Category: 0
+  TakeLoot:
+    Clips:
+    - {fileID: 8300000, guid: a6a16dbff49bada4c87a5e244b3ed3d4, type: 3}
+    Volume: 0.8
+    PitchJitter: 0.05
+    MaxSeconds: 0
+    Category: 0
+  Death:
+    Clips:
+    - {fileID: 8300000, guid: fd741b2cfbba42d498525990206226d7, type: 3}
+    Volume: 1
+    PitchJitter: 0
+    MaxSeconds: 0
+    Category: 0
+  Step:
+    Clips:
+    - {fileID: 8300000, guid: cb27bd73dc8a42f4c9572ea951c20172, type: 3}
+    Volume: 0.12
+    PitchJitter: 0.1
+    MaxSeconds: 0
+    Category: 0
+  Hit:
+    Clips:
+    - {fileID: 8300000, guid: 93bd888da2b989348a806d19272ba545, type: 3}
+    - {fileID: 8300000, guid: a7a1777029bbbd44ca7974ee30adc6e6, type: 3}
+    - {fileID: 8300000, guid: 2b625c5f067f5e044a78f0b6cced61e6, type: 3}
+    Volume: 0.85
+    PitchJitter: 0.08
+    MaxSeconds: 0
+    Category: 0
+  Text:
+    Clips:
+    - {fileID: 8300000, guid: a56a869cc16a02a489093efad43d14e4, type: 3}
+    Volume: 0.35
+    PitchJitter: 0
+    MaxSeconds: 0
+    Category: 3
+  BossHurt:
+    Clips:
+    - {fileID: 8300000, guid: e6564da37e35c7d4b8e3d6e3e27e9fc9, type: 3}
+    - {fileID: 8300000, guid: 421e7ac42b3707147a669eda5f161556, type: 3}
+    - {fileID: 8300000, guid: 8c448080d773a12419139fe9cbc4e253, type: 3}
+    - {fileID: 8300000, guid: 2b7fdadc0e41873449e8504445df00d1, type: 3}
+    Volume: 0.8
+    PitchJitter: 0.05
+    MaxSeconds: 0.9
+    Category: 0
+  BossDeath:
+    Clips:
+    - {fileID: 8300000, guid: 5033691fe02fba14b82b5713be12e994, type: 3}
+    Volume: 1
+    PitchJitter: 0
+    MaxSeconds: 0
+    Category: 0
+  Cues:
+  - Id: 8
+    Cue:
+      Clips:
+      - {fileID: 8300000, guid: 5c9cc1d346d4a9a42a473b30ae3f054d, type: 3}
+      Volume: 0.5
+      PitchJitter: 0.06
+      MaxSeconds: 0
+      Category: 3
+  - Id: 9
+    Cue:
+      Clips:
+      - {fileID: 8300000, guid: 16fdb9a5d17efa44b90ed4c4a1b619f1, type: 3}
+      Volume: 0.7
+      PitchJitter: 0.04
+      MaxSeconds: 0
+      Category: 3
+  - Id: 10
+    Cue:
+      Clips:
+      - {fileID: 8300000, guid: 595efd18d5eaa204590e0841ee640998, type: 3}
+      Volume: 0.7
+      PitchJitter: 0.04
+      MaxSeconds: 0
+      Category: 3
+  - Id: 11
+    Cue:
+      Clips:
+      - {fileID: 8300000, guid: ba1d9954d2ba0a34fb33829c07e30a44, type: 3}
+      Volume: 0.45
+      PitchJitter: 0.1
+      MaxSeconds: 0
+      Category: 3
+  - Id: 12
+    Cue:
+      Clips:
+      - {fileID: 8300000, guid: 19f79d8d1c079a84a8cb371c7060984b, type: 3}
+      Volume: 0.7
+      PitchJitter: 0
+      MaxSeconds: 0
+      Category: 3
+  - Id: 13
+    Cue:
+      Clips:
+      - {fileID: 8300000, guid: 23aa8286a6ff5a0429e680b04833b257, type: 3}
+      Volume: 0.7
+      PitchJitter: 0
+      MaxSeconds: 0
+      Category: 3
+  - Id: 14
+    Cue:
+      Clips:
+      - {fileID: 8300000, guid: 2a526596556d5544fa56295407d7753c, type: 3}
+      Volume: 0.85
+      PitchJitter: 0
+      MaxSeconds: 0
+      Category: 3
+  - Id: 15
+    Cue:
+      Clips:
+      - {fileID: 8300000, guid: 248c999e9e1e13842b6df2f2ab3731b9, type: 3}
+      Volume: 0.6
+      PitchJitter: 0.05
+      MaxSeconds: 0
+      Category: 0
+  - Id: 16
+    Cue:
+      Clips:
+      - {fileID: 8300000, guid: 553fe3eafda01204b8e70c8ab977cc35, type: 3}
+      Volume: 0.9
+      PitchJitter: 0
+      MaxSeconds: 0
+      Category: 0
+  - Id: 17
+    Cue:
+      Clips:
+      - {fileID: 8300000, guid: 9416e4b3b5b04624d8837f60b068c1d4, type: 3}
+      Volume: 0.75
+      PitchJitter: 0
+      MaxSeconds: 0
+      Category: 0
+  - Id: 18
+    Cue:
+      Clips:
+      - {fileID: 8300000, guid: b9c7d8a954c51ac4da300a7a979b61e5, type: 3}
+      Volume: 0.6
+      PitchJitter: 0.08
+      MaxSeconds: 0
+      Category: 0
+  - Id: 19
+    Cue:
+      Clips:
+      - {fileID: 8300000, guid: 6283701a465a7df44b855d66af35f1b8, type: 3}
+      Volume: 0.8
+      PitchJitter: 0
+      MaxSeconds: 0
+      Category: 0
+  - Id: 20
+    Cue:
+      Clips:
+      - {fileID: 8300000, guid: 1f5f13fe685aaf84cbc71e5192bfb4f7, type: 3}
+      Volume: 0.8
+      PitchJitter: 0
+      MaxSeconds: 0
+      Category: 0
+  - Id: 21
+    Cue:
+      Clips:
+      - {fileID: 8300000, guid: ca9276e2f2ddb3b4dbff08ff19abe0a8, type: 3}
+      Volume: 0.8
+      PitchJitter: 0
+      MaxSeconds: 0
+      Category: 0
+  - Id: 22
+    Cue:
+      Clips:
+      - {fileID: 8300000, guid: f17ed4dda208e284cb676a4743f56dbf, type: 3}
+      Volume: 0.4
+      PitchJitter: 0
+      MaxSeconds: 0
+      Category: 3
+  - Id: 23
+    Cue:
+      Clips:
+      - {fileID: 8300000, guid: 8839b36f4129d4344b85335d3d0bc535, type: 3}
+      Volume: 0.6
+      PitchJitter: 0.08
+      MaxSeconds: 0
+      Category: 0
+  - Id: 24
+    Cue:
+      Clips:
+      - {fileID: 8300000, guid: d0d9b59a5161e1d4fabb628fa2ec94e9, type: 3}
+      Volume: 0.7
+      PitchJitter: 0
+      MaxSeconds: 0
+      Category: 0
+  - Id: 25
+    Cue:
+      Clips:
+      - {fileID: 8300000, guid: cdd414a27d7601944ab1b65cc1463bcb, type: 3}
+      Volume: 0.75
+      PitchJitter: 0
+      MaxSeconds: 0
+      Category: 0
+  - Id: 26
+    Cue:
+      Clips:
+      - {fileID: 8300000, guid: 592c3016d21da4845ab188f766b379bc, type: 3}
+      Volume: 0.7
+      PitchJitter: 0.05
+      MaxSeconds: 0
+      Category: 0
+  - Id: 27
+    Cue:
+      Clips:
+      - {fileID: 8300000, guid: 709efa71358fc854faf2ba28b2dcc577, type: 3}
+      Volume: 0.6
+      PitchJitter: 0
+      MaxSeconds: 0
+      Category: 0
+  - Id: 28
+    Cue:
+      Clips:
+      - {fileID: 8300000, guid: 345fbdbead2f5a3449b61c6fb56b3aa4, type: 3}
+      Volume: 0.5
+      PitchJitter: 0.12
+      MaxSeconds: 0
+      Category: 0
+  - Id: 29
+    Cue:
+      Clips:
+      - {fileID: 8300000, guid: 4738666f6e75ca74cb3e93d7cb6872ac, type: 3}
+      Volume: 0.5
+      PitchJitter: 0.15
+      MaxSeconds: 0
+      Category: 0
+  - Id: 30
+    Cue:
+      Clips:
+      - {fileID: 8300000, guid: e88a7c367160a584b9e4196770f652ae, type: 3}
+      Volume: 0.8
+      PitchJitter: 0
+      MaxSeconds: 0
+      Category: 0
+  - Id: 31
+    Cue:
+      Clips:
+      - {fileID: 8300000, guid: e09a40ff80ed56e4281d4f573d9c2ce2, type: 3}
+      Volume: 0.75
+      PitchJitter: 0
+      MaxSeconds: 0
+      Category: 0
+  - Id: 32
+    Cue:
+      Clips:
+      - {fileID: 8300000, guid: 73a45cbb75993ec4996b23e22c19731d, type: 3}
+      Volume: 0.6
+      PitchJitter: 0.05
+      MaxSeconds: 0
+      Category: 0
+  - Id: 33
+    Cue:
+      Clips:
+      - {fileID: 8300000, guid: 27164955e1945754a8deb9d5744728df, type: 3}
+      Volume: 0.75
+      PitchJitter: 0
+      MaxSeconds: 0
+      Category: 0
+  - Id: 34
+    Cue:
+      Clips:
+      - {fileID: 8300000, guid: aac0b8d947dc9e1449dece45a5133837, type: 3}
+      Volume: 0.25
+      PitchJitter: 0.1
+      MaxSeconds: 0
+      Category: 0
+  - Id: 35
+    Cue:
+      Clips:
+      - {fileID: 8300000, guid: 7a25241dd5bdce240a0d86f94d9d4e0c, type: 3}
+      Volume: 0.35
+      PitchJitter: 0.15
+      MaxSeconds: 0
+      Category: 0
+  - Id: 36
+    Cue:
+      Clips:
+      - {fileID: 8300000, guid: 13660f3b6de6ea44aaf4f0cea34f05ae, type: 3}
+      Volume: 0.85
+      PitchJitter: 0
+      MaxSeconds: 0
+      Category: 0
+  - Id: 37
+    Cue:
+      Clips:
+      - {fileID: 8300000, guid: 8a93f4ca07d20d542a5bd0240de8dc7b, type: 3}
+      Volume: 0.35
+      PitchJitter: 0.1
+      MaxSeconds: 0
+      Category: 0
+  - Id: 38
+    Cue:
+      Clips:
+      - {fileID: 8300000, guid: f719b1c6ace14fa4b9277bad8c0dc8fd, type: 3}
+      Volume: 0.45
+      PitchJitter: 0.12
+      MaxSeconds: 0
+      Category: 0
+  - Id: 39
+    Cue:
+      Clips:
+      - {fileID: 8300000, guid: b662540be23a50e44965c50c8c2b2f2f, type: 3}
+      Volume: 0.8
+      PitchJitter: 0.08
+      MaxSeconds: 0
+      Category: 0
+  - Id: 40
+    Cue:
+      Clips:
+      - {fileID: 8300000, guid: 30c6b3cb230d4574ea8c60beb1fb26d1, type: 3}
+      Volume: 0.45
+      PitchJitter: 0.1
+      MaxSeconds: 0
+      Category: 0
+  - Id: 41
+    Cue:
+      Clips:
+      - {fileID: 8300000, guid: efeb9dbcdbc7d11409f12aedd21ab575, type: 3}
+      Volume: 0.7
+      PitchJitter: 0.12
+      MaxSeconds: 0
+      Category: 0
+  - Id: 42
+    Cue:
+      Clips:
+      - {fileID: 8300000, guid: 7017d34a6e66e114e834955da7e811c0, type: 3}
+      Volume: 0.3
+      PitchJitter: 0.1
+      MaxSeconds: 0
+      Category: 0
+  - Id: 43
+    Cue:
+      Clips:
+      - {fileID: 8300000, guid: 001b86d336190894cb3370d49b843a7f, type: 3}
+      Volume: 0.9
+      PitchJitter: 0.05
+      MaxSeconds: 0
+      Category: 0
+  - Id: 44
+    Cue:
+      Clips:
+      - {fileID: 8300000, guid: cfdc8c41c0dbcca40be7a120705881cb, type: 3}
+      Volume: 0.7
+      PitchJitter: 0
+      MaxSeconds: 0
+      Category: 0
+  - Id: 45
+    Cue:
+      Clips:
+      - {fileID: 8300000, guid: aae807daec66cd341a6a77d758543c61, type: 3}
+      Volume: 0.75
+      PitchJitter: 0.05
+      MaxSeconds: 0
+      Category: 0
+  - Id: 46
+    Cue:
+      Clips:
+      - {fileID: 8300000, guid: bb57d6cd99b33fb4a8a56a0d9dea2524, type: 3}
+      Volume: 0.8
+      PitchJitter: 0.05
+      MaxSeconds: 0
+      Category: 0
+  - Id: 47
+    Cue:
+      Clips:
+      - {fileID: 8300000, guid: c4feaaaf75be9224aacc9bf7a01b067c, type: 3}
+      Volume: 0.85
+      PitchJitter: 0
+      MaxSeconds: 0
+      Category: 0
+  - Id: 48
+    Cue:
+      Clips:
+      - {fileID: 8300000, guid: 6f00ab5306808174780fcfb7ae76a8e5, type: 3}
+      Volume: 0.6
+      PitchJitter: 0.1
+      MaxSeconds: 0
+      Category: 0
+  Music:
+  - {fileID: 8300000, guid: 76a1d264117ca6e46abc8183b8fab74a, type: 3}
+  - {fileID: 8300000, guid: 73cf20f6b9b92964b8a8825fe671cc62, type: 3}
+  - {fileID: 8300000, guid: a783197db46e5a544b1861f62361a7ac, type: 3}
+  MusicVolume: 0.45

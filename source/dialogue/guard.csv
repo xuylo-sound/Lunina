@@ -1,0 +1,9 @@
+id,context,speaker,text,min_alert,max_alert,weight,cooldown,duration,audio
+# Боец ГБР в банке. Та же схема контекстов, что и в keeper.csv.
+g_patrol_01,patrol,БОЕЦ ГБР,"Двенадцать лет на ночных сменах. Ни разу ничего не случалось.",0,0.3,1,40,,
+g_patrol_02,patrol,БОЕЦ ГБР,"Почему лампы так гудят?",0,0.3,1,40,,
+g_search_start_01,search_start,БОЕЦ ГБР,"Эй? Кто здесь?",0,1,1,8,,
+g_search_01,search,БОЕЦ ГБР,"Я точно что-то слышал.",0.3,1,1,15,,
+g_chase_start_01,chase_start,БОЕЦ ГБР,"СТОЯТЬ! НЕ ДВИГАТЬСЯ!",0,1,1,6,1.5,
+g_patrol_start_01,patrol_start,БОЕЦ ГБР,"Наверное, трубы.",0,0.4,1,15,,
+g_caught_01,caught,БОЕЦ ГБР,"Попался. Руки, чтобы я видел.",0,1,1,0,2.5,
