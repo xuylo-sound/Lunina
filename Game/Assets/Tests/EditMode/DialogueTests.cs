@@ -12,7 +12,7 @@ namespace Lunina.Tests
         {
             var db = Resources.Load<DialogueDatabase>("Dialogue/narrative");
             Assert.NotNull(db);
-            var expected = new[] { ("seq_alley", 2), ("seq_wake", 6), ("seq_stairs", 2),
+            var expected = new[] { ("seq_prologue", 7), ("seq_alley", 2), ("seq_wake", 6), ("seq_stairs", 2),
                 ("seq_ascend", 4), ("seq_ascend_public", 1), ("beat_vault", 1), ("beat_bag", 1),
                 ("beat_key", 1), ("beat_anchor", 1), ("beat_return", 1), ("beat_connected", 1),
                 ("seq_victory", 3), ("seq_freedom", 3) };

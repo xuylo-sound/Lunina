@@ -159,9 +159,12 @@ namespace Lunina.Tests
 
             // ---------- Mission 1: bank heist ----------
             menu.Play();
-            yield return WaitFor(() => gm.Fader.LoadingVisible, 10, "loading indicator while the bank loads");
+            yield return WaitFor(() => GameObject.Find("Prologue") != null && gm.Dialogue.SequenceIndex >= 0, 8, "opening dialogue");
+            Assert.IsTrue(Active(SceneNames.MainMenu), "AI must not spawn before the prologue finishes");
+            yield return WaitFor(() => gm.Fader.LoadingVisible, 80, "loading indicator after the prologue");
             yield return WaitFor(() => gm.Current?.Id == GameStateId.BankHeist && Active(SceneNames.BankHeist) && PlayerLocator.Current != null, 20, "bank heist");
             yield return WaitFor(() => gm.Audio.CurrentMusic == lib.MusicForLevel(1), 5, "music 1 in the bank");
+            Assert.IsNull(GameObject.Find("Prologue"));
             Assert.AreEqual("1", lib.MusicForLevel(1).name);
             yield return WaitFor(() => gm.Hud.CurrentTitle == "ОГРАБЛЕНИЕ", 5, "chapter title card");
 
@@ -195,6 +198,10 @@ namespace Lunina.Tests
             Object.FindObjectOfType<Vault>().Interact(interactor);
             foreach (var loot in Object.FindObjectsOfType<Collectible>()) loot.Interact(interactor);
             Assert.IsTrue(tracker.IsComplete, "loose loot + vault gold should meet the quota");
+            var objectiveText = GameObject.Find("Objective").GetComponent<Text>();
+            var hintText = GameObject.Find("Decoy").GetComponent<Text>();
+            Assert.LessOrEqual(objectiveText.preferredWidth, objectiveText.rectTransform.rect.width);
+            Assert.Greater(objectiveText.rectTransform.offsetMin.y, hintText.rectTransform.offsetMax.y);
 
             Teleport(exit.transform.position);
             yield return WaitFor(() => gm.Current?.Id == GameStateId.BankToAlleys, 5, "out through the service door");
