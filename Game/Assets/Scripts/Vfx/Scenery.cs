@@ -242,20 +242,13 @@ namespace Lunina.Vfx
 
         private static void Bank(Sheet s)
         {
-            var brass=Ink(0xBD9054,135);
-            foreach(int x in new[]{116,347})
-            {
-                s.Clock(x,143,41,Ink(0x997F59,135),brass);
-                for(int j=-1;j<=1;j+=2)
-                {
-                    s.Box(x-75,143+45*j,150,1,brass);
-                    s.Box(x+60*j,138,3,11,brass);
-                    s.Box(x+55*j,143,13,1,brass);
-                }
-            }
-            for(int x=20;x<465;x+=8)s.Box(x,43,5,1,brass);
-            for(int x=250;x<440;x+=24)s.Box(x,63,12,2,brass);
-            s.Box(305,64,13,16,Ink(0x71354A));
+            foreach (int x in new[] { 116, 347 })
+                s.Clock(x,143,41,Ink(0x997F59,135),Ink(0xBD9054,135));
+
+            // Subtle downward chevron centred above the vault dial.
+            var hint = Ink(0xD5E6DA, 158);
+            for (int i = -4; i <= 4; i++)
+                s.Box(311 + i, 68 + Mathf.Abs(i), 1, 2, hint);
         }
 
         private static void Street(Sheet s)
