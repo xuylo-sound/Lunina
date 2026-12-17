@@ -406,4 +406,8 @@ MonoBehaviour:
   - {fileID: 8300000, guid: 76a1d264117ca6e46abc8183b8fab74a, type: 3}
   - {fileID: 8300000, guid: 73cf20f6b9b92964b8a8825fe671cc62, type: 3}
   - {fileID: 8300000, guid: a783197db46e5a544b1861f62361a7ac, type: 3}
+  - {fileID: 8300000, guid: df852697253a4d608f6f3499afee9b50, type: 3}
+  - {fileID: 8300000, guid: f7cd1bc74aa64bed93ce67c4d478a9e2, type: 3}
+  Intro: {fileID: 8300000, guid: e97a54e5c8f04fe3a7ac18703367dbf9, type: 3}
+  Outro: {fileID: 8300000, guid: 55713ca0fe044936a11cc27e20240c4e, type: 3}
   MusicVolume: 0.45
