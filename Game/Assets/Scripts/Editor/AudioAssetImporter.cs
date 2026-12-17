@@ -155,8 +155,10 @@ namespace Lunina.EditorTools
             }).ToArray();
             report.Add($"Extended: {library.Cues.Count(c => c.Cue.Clips.Length > 0)}/{extended.Length}");
 
-            library.Music = Find("1", "2", "3"); // music/<track number>.mp3
-            report.Add($"Music: {library.Music.Length}/3");
+            library.Intro = Find1("INTRO");
+            library.Outro = Find1("OUTRO");
+            library.Music = new[] { Find1("1"), Find1("2"), Find1("3"), Find1("4"), Find1("m m") };
+            report.Add($"Music: {library.Music.Count(c => c != null)}/5");
 
             EditorUtility.SetDirty(library);
             Debug.Log($"[AudioAssetImporter] SoundLibrary -> {string.Join(", ", report)}");

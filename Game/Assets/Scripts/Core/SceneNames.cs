@@ -8,6 +8,11 @@ namespace Lunina.Core
         public const string Alleys = "Alleys";
         public const string Dungeon = "Dungeon";
         public const string Stairs = "Stairs";
+        public const string LastShift = "LastShift";
+        public const string LowerArchive = "LowerArchive";
+        public const string HiddenRoom = "HiddenRoom";
+        public const string ServiceStreet = "ServiceStreet";
+        public const string Courtyards = "Courtyards";
         public const string MountOlympus = "MountOlympus";
     }
 }

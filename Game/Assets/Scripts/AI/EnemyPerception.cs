@@ -56,15 +56,21 @@ namespace Lunina.AI
         {
             if (Time.timeScale == 0f) return;
             var player = PlayerLocator.Current;
-            CanSeePlayer = player != null && CheckSight(player.position, out _);
+            UpdateSight(player != null ? (Vector2)player.position : default,
+                player != null && CheckSight(player.position, out _));
+        }
 
+        // Scripted watches use the same sight accumulation, including distance and decay.
+        public void UpdateSight(Vector2 position, bool visible)
+        {
+            CanSeePlayer = visible;
             if (CanSeePlayer)
             {
-                var distance = Vector2.Distance(Eye, player.position);
+                var distance = Vector2.Distance(Eye, position);
                 // Closer = faster detection; far edge of the cone still builds alert, just slowly.
                 var closeness = 1f - Mathf.Clamp01(distance / viewDistance) * 0.75f;
                 AlertLevel = Mathf.Clamp01(AlertLevel + alertRiseRate * closeness * Time.deltaTime);
-                RegisterStimulus(player.position);
+                RegisterStimulus(position);
                 TimeSinceSeen = 0f;
             }
             else

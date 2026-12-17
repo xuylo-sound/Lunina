@@ -3,6 +3,7 @@
     "rootNamespace": "Lunina.Tests",
     "references": [
         "Lunina.Runtime",
+        "Unity.InputSystem",
         "UnityEngine.TestRunner",
         "UnityEditor.TestRunner"
     ],

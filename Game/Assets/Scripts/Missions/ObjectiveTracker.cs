@@ -42,7 +42,16 @@ namespace Lunina.Missions
                 GameManager.Instance.StairCoins = Collected;
                 if (Collected == 5)
                 {
-                    Lunina.Core.States.MissionState.Note("beat_connected");
+                    var gm = GameManager.Instance;
+                    var lines = gm.GetNarrative("beat_connected");
+                    if (lines.Count > 0)
+                    {
+                        gm.Dialogue.Clear();
+                        var voice = Resources.Load<AudioClip>("Audio/CellVoice");
+                        lines[0].Voice = voice;
+                        if (voice != null) lines[0].Duration = voice.length + .25f;
+                        gm.Dialogue.PlaySequence(lines);
+                    }
                     AudioService.Instance?.PlayLineSignal(true);
                     if (PlayerLocator.Current != null)
                         VfxService.Popup("ОБЩАЯ ЛИНИЯ", PlayerLocator.Current.position, Color.cyan);
@@ -58,7 +67,7 @@ namespace Lunina.Missions
         private void Report()
         {
             if (gameObject.scene.name == SceneNames.Stairs)
-                completeLabel = Collected >= 5 ? "Общая линия 5/5  •  К двери" : "Дверь открыта  •  Общая линия 4/5";
+                completeLabel = "Общая линия 5/5  •  К двери";
             var evt = IsComplete
                 ? new ObjectiveProgressEvent { Label = completeLabel }
                 : new ObjectiveProgressEvent { Label = label, Current = Collected, Required = required };

@@ -84,11 +84,12 @@ namespace Lunina.Audio
         public NamedCue[] Cues = Array.Empty<NamedCue>();
 
         [Header("Music")]
-        [Tooltip("Element 0 = music/1.mp3 (bank, alleys), 1 = 2.mp3 (dungeon, stairs), 2 = 3.mp3 (boss).")]
+        public AudioClip Intro, Outro;
+        [Tooltip("Ambient loops 1–4, then the Colossus battle music.")]
         public AudioClip[] Music = Array.Empty<AudioClip>();
         [Range(0f, 1f)] public float MusicVolume = 0.45f;
 
-        /// <summary>Track by its file number (music/&lt;n&gt;.mp3).</summary>
+        /// <summary>Track by its one-based library index.</summary>
         public AudioClip MusicForLevel(int trackNumber) =>
             Music != null && trackNumber >= 1 && trackNumber <= Music.Length ? Music[trackNumber - 1] : null;
 

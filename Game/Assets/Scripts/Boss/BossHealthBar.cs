@@ -81,7 +81,7 @@ namespace Lunina.Boss
                 {
                     _shownPhase = _boss.CurrentPhase;
                     _window = opening;
-                    _label.text = opening ? "УЯЗВИМ   /   J • ЛКМ • X" : $"{bossName}    /    {_shownPhase?.Name}";
+                    _label.text = opening ? "УЯЗВИМ   /   J • ЛКМ • X" : bossName;
                     _label.color = opening ? new Color(1f,.88f,.38f) : Color.white;
                     _fill.GetComponent<Image>().color = opening ? new Color(.95f,.6f,.2f) : new Color(.7f,.05f,.1f);
                 }

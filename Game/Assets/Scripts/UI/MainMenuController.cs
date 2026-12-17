@@ -17,11 +17,14 @@ namespace Lunina.UI
         [SerializeField] private string title = "LUNINA";
         private static readonly GameStateId[] Chapters = {
             GameStateId.BankHeist, GameStateId.Alleys, GameStateId.Dungeon,
-            GameStateId.Stairs, GameStateId.BossFight
+            GameStateId.Stairs, GameStateId.BossFight, GameStateId.Courtyards, GameStateId.ServiceStreet, GameStateId.HiddenRoom, GameStateId.LowerArchive, GameStateId.LastShift
         };
         private readonly Button[] _chapters = new Button[Chapters.Length];
         private GameObject _mainPage;
         private GameObject _chaptersPage;
+        private GameObject _musicPage;
+        private Button _chooseMusic, _outro, _intro;
+        private RectTransform _playing;
         private Button _playButton;
         private Text _title;
         private RectTransform[] _mainButtons;
@@ -38,6 +41,7 @@ namespace Lunina.UI
 
             BuildMainPage(canvas);
             BuildChaptersPage(canvas);
+            if (GameManager.Instance?.Completed == true) BuildMusicPicker(canvas);
             CloseChapters();
         }
 
@@ -109,9 +113,12 @@ namespace Lunina.UI
 
         private void Update()
         {
-            if (ChaptersOpen && !_starting &&
+            if (!_starting &&
                 (Keyboard.current?.escapeKey.wasPressedThisFrame == true || Gamepad.current?.buttonEast.wasPressedThisFrame == true))
-                CloseChapters();
+            {
+                if (ChaptersOpen) CloseChapters();
+                else if (_musicPage != null && _musicPage.activeSelf) CloseMusic();
+            }
             if (_title == null) return;
             // Slow breathing glow, and every few seconds a horror flicker with a jolt.
             var t = Time.unscaledTime;
@@ -166,6 +173,61 @@ namespace Lunina.UI
             };
         }
 
+        private void BuildMusicPicker(Transform canvas)
+        {
+            var gold = new Color(1f, .8f, .57f);
+            var block = UiFactory.CreateRect("AfterCompletion", _mainPage.transform,
+                new Vector2(.62f, .025f), new Vector2(.87f, .165f));
+            System.Array.Resize(ref _mainButtons, _mainButtons.Length + 1);
+            _mainButtons[_mainButtons.Length - 1] = block;
+            UiFactory.CreateText("Heading", block, 25, TextAnchor.MiddleCenter, gold,
+                new Vector2(0, .66f), Vector2.one).text = "ПОСЛЕ ПРОХОЖДЕНИЯ";
+            _chooseMusic = UiFactory.CreateButton("ChooseMusic", block, "ВЫБРАТЬ МУЗЫКУ",
+                Vector2.zero, new Vector2(1, .62f), OpenMusic, 36);
+
+            var page = UiFactory.CreateRect("MusicPage", canvas, Vector2.zero, Vector2.one);
+            _musicPage = page.gameObject;
+            UiFactory.CreateImage("Dim", page, new Color(0, 0, 0, .72f), Vector2.zero, Vector2.one);
+            var panel = UiFactory.CreateImage("MusicPanel", page, new Color(.085f, .055f, .09f, .98f),
+                new Vector2(.2f, .24f), new Vector2(.8f, .76f)).rectTransform;
+            UiFactory.CreateImage("Rule", panel, new Color(.8f, .09f, .09f), new Vector2(0, .99f), Vector2.one);
+            UiFactory.CreateText("Heading", panel, 46, TextAnchor.MiddleCenter, gold,
+                new Vector2(0, .76f), new Vector2(1, .97f)).text = "МУЗЫКА ГЛАВНОГО МЕНЮ";
+            _outro = UiFactory.CreateButton("Serenity", panel, "quintum - sense of serenity (end theme)",
+                new Vector2(.07f, .54f), new Vector2(.93f, .72f), () => ChooseTheme(true), 36);
+            _intro = UiFactory.CreateButton("Aspersion", panel, "quintum - aspersion (default theme)",
+                new Vector2(.07f, .32f), new Vector2(.93f, .50f), () => ChooseTheme(false), 36);
+            _playing = UiFactory.CreateImage("Playing", _outro.transform, gold,
+                new Vector2(.044f, .5f), new Vector2(.044f, .5f), new Vector2(-7, -7), new Vector2(7, 7)).rectTransform;
+            _playing.localRotation = Quaternion.Euler(0, 0, 45);
+            UiFactory.CreateButton("MusicBack", panel, "НАЗАД", new Vector2(.32f, .07f),
+                new Vector2(.68f, .24f), CloseMusic, 34, Sfx.UiBack);
+            _musicPage.SetActive(false);
+        }
+
+        private void OpenMusic()
+        {
+            if (_starting || !GameManager.Instance.Completed) return;
+            _mainPage.SetActive(false);
+            _musicPage.SetActive(true);
+            var active = GameManager.Instance.UseMenuOutro ? _outro : _intro;
+            _playing.SetParent(active.transform, false);
+            Select(active);
+        }
+
+        private void ChooseTheme(bool outro)
+        {
+            GameManager.Instance.SelectMenuTheme(outro);
+            _playing.SetParent((outro ? _outro : _intro).transform, false);
+        }
+
+        private void CloseMusic()
+        {
+            _musicPage.SetActive(false);
+            _mainPage.SetActive(true);
+            Select(_chooseMusic);
+        }
+
         private void BuildChaptersPage(Transform canvas)
         {
             _chaptersPage = UiFactory.CreateRect("ChaptersPage", canvas, Vector2.zero, Vector2.one).gameObject;
@@ -177,15 +239,15 @@ namespace Lunina.UI
             header.text = "ГЛАВЫ";
             header.fontStyle = FontStyle.Bold;
 
-            string[] names = { "Ограбление", "Подворотни", "Подземелье", "Шепчущая лестница", "Олимп" };
+            string[] names = { "Ограбление", "Подворотни", "Подземелье", "Шепчущая лестница", "Олимп", "Дворы после закрытия", "Служебная улица", "Комната за планом", "Нижний архив", "Последняя смена" };
             for (int i = 0; i < names.Length; i++)
             {
                 int chapter = i + 1;
-                float y = .69f - .105f * i;
+                float y = .776f - .061f * i;
                 bool available = chapter <= MissionState.Unlocked;
                 var label = $"{chapter:00}     " + (available ? names[i] : "Закрыто");
                 var button = UiFactory.CreateButton("Chapter " + chapter, page, label,
-                    new Vector2(.27f, y), new Vector2(.73f, y + .085f),
+                    new Vector2(.27f, y), new Vector2(.73f, y + .056f),
                     () => PlayChapter(chapter), clickSound: Sfx.UiStart);
                 var palette = button.colors;
                 palette.disabledColor = new Color(.13f, .12f, .16f, .9f);
@@ -195,7 +257,7 @@ namespace Lunina.UI
                 _chapters[i] = button;
             }
             UiFactory.CreateText("Hint", page, 28, TextAnchor.MiddleCenter, Color.white,
-                new Vector2(.1f, .16f), new Vector2(.9f, .24f)).text = "Прогресс сохраняется в начале каждой главы";
+                new Vector2(.1f, .16f), new Vector2(.9f, .218f)).text = "Прогресс сохраняется в начале каждой главы";
             UiFactory.CreateButton("Back", page, "НАЗАД", new Vector2(.4f, .05f), new Vector2(.6f, .14f),
                 CloseChapters, clickSound: Sfx.UiBack);
         }

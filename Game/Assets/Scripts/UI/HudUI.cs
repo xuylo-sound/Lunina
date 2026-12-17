@@ -26,8 +26,28 @@ namespace Lunina.UI
         private Image _plate;
         private Text _objective;
         private Text _lure;
-        private Image _danger;
+        private Image _danger, _stamina;
+
+        internal static Image CreateStamina(Transform parent, Vector2 offset)
+        {
+            Vector2 origin = Vector2.up;
+            var panel = UiFactory.CreateImage("Sprint", parent, new Color(.05f,.04f,.035f,.9f),
+                origin, origin, offset, offset + new Vector2(354,36));
+            UiFactory.CreateText("Label", panel.transform, 19, TextAnchor.MiddleLeft, PaleColor,
+                Vector2.zero, new Vector2(.51f,1), new Vector2(10,0)).text = "ВЫНОСЛИВОСТЬ";
+            var track = UiFactory.CreateImage("Track", panel.transform, new Color(.24f,.17f,.14f),
+                new Vector2(.51f,.32f), new Vector2(.97f,.68f));
+            return UiFactory.CreateImage("Stamina", track.transform, Gold, Vector2.zero, Vector2.one);
+        }
+
+        internal static void DrawStamina(Image fill, SprintStamina stamina)
+        {
+            fill.rectTransform.anchorMax = new Vector2(stamina.Fraction, 1);
+            fill.color = stamina.Exhausted ? HealthColor : Gold;
+        }
         private EnemyPerception[] _eyes;
+        private Lunina.Missions.CourtyardWatch _yard;
+        private Lunina.Missions.StreetWatch _street;
         private PlayerTopDownController _stealth;
         private PlatformerController2D _climber;
         private int _seconds = -1;
@@ -43,13 +63,14 @@ namespace Lunina.UI
                 return;
             }
             if (_stealth == null) return;
+            DrawStamina(_stamina, _stealth.Stamina);
             int seconds = Mathf.CeilToInt(_stealth.LureRemaining);
             if (seconds != _seconds)
             {
                 _seconds = seconds;
                 _lure.text = seconds > 0 ? $"Приманка   /   {seconds} с" : "Q / RB   •   Бросить приманку";
             }
-            float danger = 0;
+            float danger = _street != null ? _street.Danger : _yard != null ? _yard.Danger : 0;
             foreach (var eye in _eyes)
                 if (eye != null && eye.isActiveAndEnabled) danger = Mathf.Max(danger, eye.AlertLevel);
             if (Mathf.Approximately(_danger.rectTransform.anchorMax.x, danger)) return;
@@ -60,6 +81,7 @@ namespace Lunina.UI
         private Text _prompt;
         private Image _promptProgress;
         private Text _health;
+        private readonly Image[] _hearts = new Image[3];
 
         private CanvasGroup _titleGroup;
         private Text _titleChapter;
@@ -100,6 +122,7 @@ namespace Lunina.UI
             _lure = UiFactory.CreateText("Decoy", canvas, 25, TextAnchor.MiddleLeft, Gold,
                 new Vector2(0, 1), new Vector2(0, 1), new Vector2(40, -112), new Vector2(503, -75));
             _lure.verticalOverflow = VerticalWrapMode.Truncate;
+            _stamina = CreateStamina(_plate.transform, new Vector2(0,-139));
             var meter = UiFactory.CreateImage("Alert", canvas, new Color(.22f, .19f, .25f, .95f),
                 new Vector2(.4f, .945f), new Vector2(.6f, .955f));
             _danger = UiFactory.CreateImage("Level", meter.transform, Gold, Vector2.zero, Vector2.up);
@@ -108,6 +131,13 @@ namespace Lunina.UI
             meter.gameObject.SetActive(false);
 
             _healthOrigin = _health.rectTransform.anchoredPosition;
+            for (int i=0;i<_hearts.Length;i++)
+            {
+                float x=(i-2)*74;
+                _hearts[i]=UiFactory.CreateImage("Lu heart "+i,_health.transform,Color.white,
+                    Vector2.one,Vector2.one,new Vector2(x-66,-60),new Vector2(x,0));
+                _hearts[i].enabled=false;
+            }
             BuildTitleCard(canvas);
             BuildBanner(canvas);
 
@@ -274,7 +304,14 @@ namespace Lunina.UI
         // Pips for small pools, a number for large ones (keeps the Text mesh tiny).
         private void OnHealth(PlayerHealthChangedEvent e)
         {
-            _health.text = e.Max <= 12
+            if (_climber != null) return;
+            bool arena=SceneManager.GetActiveScene().name==SceneNames.MountOlympus;
+            for(int i=0;i<_hearts.Length;i++)
+            {
+                _hearts[i].enabled=arena;
+                if(arena) _hearts[i].sprite=Lunina.Vfx.PixelArt.Heart(i<e.Current);
+            }
+            _health.text = arena ? string.Empty : e.Max <= 12
                 ? new string('■', Mathf.Max(0, e.Current)) + new string('□', Mathf.Max(0, e.Max - e.Current))
                 : $"ЗДОРОВЬЕ {e.Current}/{e.Max}";
             if (e.Current < _lastHealth && _lastHealth != int.MaxValue) Restart(ref _healthShake, ShakeHealth());
@@ -306,15 +343,19 @@ namespace Lunina.UI
         // (which report in Start) are never wiped. Clears text left over from the previous scene.
         private void OnSceneLoaded(Scene scene, LoadSceneMode mode)
         {
-            _plate.gameObject.SetActive(scene.name != SceneNames.MountOlympus && scene.name != SceneNames.MainMenu);
+            _plate.gameObject.SetActive(scene.name != SceneNames.LastShift && scene.name != SceneNames.LowerArchive && scene.name != SceneNames.MountOlympus && scene.name != SceneNames.MainMenu);
             _climber = scene.name == SceneNames.Stairs ? FindObjectOfType<PlatformerController2D>() : null;
             _stealth = FindObjectOfType<PlayerTopDownController>();
+            _street = FindObjectOfType<Lunina.Missions.StreetWatch>();
+            _yard = FindObjectOfType<Lunina.Missions.CourtyardWatch>();
             _eyes = FindObjectsOfType<EnemyPerception>();
             _danger.transform.parent.gameObject.SetActive(_stealth != null);
+            _stamina.transform.parent.parent.gameObject.SetActive(_stealth != null);
             _lure.text = string.Empty;
             _seconds = -1;
             _objective.text = _health.text = string.Empty;
             _lastObjective = -1;
+            foreach(var heart in _hearts) heart.enabled=false;
             _lastHealth = int.MaxValue;
             _objectiveDone = false;
             OnPrompt(default);

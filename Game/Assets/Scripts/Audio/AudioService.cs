@@ -16,7 +16,13 @@ namespace Lunina.Audio
         private readonly AudioSource[] _pool = new AudioSource[PoolSize];
         private int _next;
 
-        private AudioSource _music;
+        // Fixed assignment in chapter order, shared by retries and chapter select.
+        private const int ColossusTrack = 5;
+        private static readonly int[] TrackByChapter = { 3, 1, 2, 4, ColossusTrack, 3, 2, 4, 3, 4 };
+        private bool _battleMusic;
+        private AudioSource _loop;
+        private bool _theme;
+        public bool ThemeOnly => _theme;
         // Music level as a fraction of the configured music volume (1 = normal, 0.3 = ducked, 0 = silent).
         private float _musicLevel;
         private float _musicTarget;
@@ -25,9 +31,6 @@ namespace Lunina.Audio
 
         public static AudioService Instance { get; private set; }
         public SoundLibrary Library { get; private set; }
-        /// <summary>The music clip currently assigned (playing or fading), or null.</summary>
-        public AudioClip CurrentMusic => _music != null && _music.isPlaying || _musicTarget > 0f ? _music.clip : null;
-        private float MusicVolume => (Library != null ? Library.MusicVolume : 0.45f) * GameSettings.MusicVolume;
 
         private void Awake()
         {
@@ -44,11 +47,17 @@ namespace Lunina.Audio
                 _pool[i] = source;
             }
 
-            _music = gameObject.AddComponent<AudioSource>();
-            _music.playOnAwake = false;
-            _music.loop = true;
-            _music.spatialBlend = 0f;
-            _music.volume = 0f;
+            _loop = CreateLoop();
+        }
+
+        private AudioSource CreateLoop()
+        {
+            var source = gameObject.AddComponent<AudioSource>();
+            source.playOnAwake = false;
+            source.loop = true;
+            source.spatialBlend = 0f;
+            source.volume = 0f;
+            return source;
         }
 
         private AudioClip _dial, _connected;
@@ -64,31 +73,54 @@ namespace Lunina.Audio
             // Music fades run on unscaled time: they continue over paused black screens.
             if (Mathf.Approximately(_musicLevel, _musicTarget))
             {
-                if (_stopWhenSilent && _musicTarget <= 0f && _music.isPlaying) _music.Stop();
+                if (_stopWhenSilent && _musicTarget <= 0f) StopLoops();
             }
             else
             {
                 _musicLevel = Mathf.MoveTowards(_musicLevel, _musicTarget, _musicFadeSpeed * Time.unscaledDeltaTime);
             }
-            _music.volume = _musicLevel * MusicVolume; // also follows the settings slider live
+            _loop.volume = _musicLevel * LoopVolume;
         }
 
-        /// <summary>Plays a looping track (fading in). The same track already playing just returns to full volume.</summary>
-        public void PlayMusic(AudioClip clip, float fadeSeconds = 1f)
-        {
-            if (clip == null)
-            {
-                StopMusic(fadeSeconds);
-                return;
-            }
+        private float LoopVolume => (Library != null ? Library.MusicVolume : 0.45f) *
+            (_theme || _battleMusic ? GameSettings.MusicVolume : GameSettings.AmbienceVolume);
 
-            if (_music.clip != clip || !_music.isPlaying)
-            {
-                _music.clip = clip;
-                _musicLevel = 0f;
-                _music.Play();
-            }
-            FadeMusic(1f, fadeSeconds, stopAtEnd: false);
+        public void PlayTheme(bool outro)
+        {
+            // Cut off any remaining combat sounds before the finale or menu.
+            foreach (var source in _pool) source.Stop();
+            if (Library == null) return;
+            _theme = true;
+            _stopWhenSilent = false;
+            _musicLevel = _musicTarget = 1f;
+            _loop.volume = LoopVolume;
+            // Keep the playback position when credits give way to the menu.
+            SetLoop(_loop, outro ? Library.Outro : Library.Intro);
+        }
+
+        public void PlayMissionAudio(int chapter)
+        {
+            if (Library == null) return;
+            _theme = false;
+            int track = TrackByChapter[chapter - 1];
+            _battleMusic = track == ColossusTrack;
+            SetLoop(_loop, Library.MusicForLevel(track));
+            FadeMusic(1f, 1f, stopAtEnd: false);
+        }
+
+        private static void SetLoop(AudioSource source, AudioClip clip)
+        {
+            if (source.clip == clip && (clip == null || source.isPlaying)) return;
+            source.Stop();
+            source.clip = clip;
+            if (clip != null) source.Play();
+        }
+
+        private void StopLoops()
+        {
+            _stopWhenSilent = false;
+            _theme = false;
+            SetLoop(_loop, null);
         }
 
         /// <summary>Fades the music out and stops it. 0 seconds = instant cut.</summary>
@@ -96,9 +128,8 @@ namespace Lunina.Audio
         {
             if (fadeSeconds <= 0f)
             {
-                _music.Stop();
-                _music.volume = _musicLevel = _musicTarget = 0f;
-                _music.clip = null;
+                StopLoops();
+                _musicLevel = _musicTarget = 0f;
                 return;
             }
             FadeMusic(0f, fadeSeconds, stopAtEnd: true);
@@ -143,7 +174,7 @@ namespace Lunina.Audio
         public void Play(AudioClip clip, float volume = 1f, float pitchJitter = 0f, float maxSeconds = 0f,
             AudioCategory category = AudioCategory.Sfx)
         {
-            if (clip == null) return;
+            if (_theme || clip == null) return;
             volume *= GameSettings.Volume(category);
             if (volume <= 0.0001f) return;
 

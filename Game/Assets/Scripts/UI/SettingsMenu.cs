@@ -24,7 +24,7 @@ namespace Lunina.UI
         private Coroutine _anim;
 
         private Slider[] _sliders;
-        private Text _postFxLabel, _fullscreenLabel, _vsyncLabel;
+        private Text _postFxLabel, _fullscreenLabel, _vsyncLabel, _resolutionLabel;
 
         public bool IsOpen { get; private set; }
         /// <summary>Frame the menu closed on, so the same Esc press doesn't also close the pause menu behind it.</summary>
@@ -89,11 +89,16 @@ namespace Lunina.UI
                 new Vector2(right, 0.47f), new Vector2(rightEnd, 0.55f), 0.5f, 2f, GameSettings.TextSpeed,
                 v => $"x{v:0.0}", GameSettings.SetTextSpeed);
 
-            _postFxLabel = Toggle("PostFx", new Vector2(right + 0.04f, 0.36f), new Vector2(rightEnd - 0.04f, 0.44f),
+            _postFxLabel = Toggle("PostFx", new Vector2(right + 0.04f, 0.385f), new Vector2(rightEnd - 0.04f, 0.455f),
                 () => GameSettings.SetPostEffects(!GameSettings.PostEffects));
-            _fullscreenLabel = Toggle("Fullscreen", new Vector2(right + 0.04f, 0.26f), new Vector2(rightEnd - 0.04f, 0.34f),
+            _fullscreenLabel = Toggle("Fullscreen", new Vector2(right + 0.04f, 0.305f), new Vector2(rightEnd - 0.04f, 0.375f),
                 () => GameSettings.SetFullscreen(!GameSettings.Fullscreen));
-            _vsyncLabel = Toggle("VSync", new Vector2(right + 0.04f, 0.16f), new Vector2(rightEnd - 0.04f, 0.24f),
+            _resolutionLabel = Toggle("Resolution", new Vector2(right, .225f),
+                new Vector2(rightEnd, .295f), GameSettings.NextResolution);
+            _resolutionLabel.resizeTextForBestFit = true;
+            _resolutionLabel.resizeTextMinSize = 18;
+            _resolutionLabel.resizeTextMaxSize = 34;
+            _vsyncLabel = Toggle("VSync", new Vector2(right + 0.04f, 0.145f), new Vector2(rightEnd - 0.04f, 0.215f),
                 () => GameSettings.SetVSync(!GameSettings.VSync));
             RefreshToggles();
         }
@@ -123,6 +128,7 @@ namespace Lunina.UI
             string OnOff(bool on) => on ? "ВКЛ" : "ВЫКЛ";
             _postFxLabel.text = $"Постэффекты: {OnOff(GameSettings.PostEffects)}";
             _fullscreenLabel.text = $"Полный экран: {OnOff(GameSettings.Fullscreen)}";
+            _resolutionLabel.text = $"Разрешение: {GameSettings.ResolutionLabel}  ›";
             _vsyncLabel.text = $"Верт. синхронизация: {OnOff(GameSettings.VSync)}";
         }
 

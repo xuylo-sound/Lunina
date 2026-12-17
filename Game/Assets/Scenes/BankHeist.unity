@@ -499,7 +499,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   walkSpeed: 3.5
-  sprintSpeed: 6
   acceleration: 40
   sprintNoiseRadius: 7
   noiseInterval: 0.35

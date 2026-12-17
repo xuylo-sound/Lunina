@@ -75,17 +75,17 @@ namespace Lunina.EditorTools
         private static readonly string[] DungeonMap =
         {
             "##################################",
-            "#...#...#...#....................#",
-            "#.f.#.f.#...#....................#",
-            "#...#...#...#....................#",
-            "##|###|###|##.......#######......#",
-            "#.C...C...C.........#.....#......#",
-            "#...................#..R..#......#",
-            "#...................#...K.#......#",
-            "#######.....#########.....#......#",
-            "#...........#...................X#",
-            "#.P.........#...................X#",
-            "#...........#....................#",
+            "#...#...#...#.......##....##.....#",
+            "#.f.#.f.#...#.......##.#..##.....#",
+            "#...#...#...#....##....##........#",
+            "##|###|###|##....##.#######..#...#",
+            "#.C...C...C..##..##.#........#...#",
+            "#.......##...##.....#..R.....#.###",
+            "#....#..##..........#...K.#..#...#",
+            "##..###.....#########.....#......#",
+            "#....#......#...##....###...#...X#",
+            "#.P..#...#..#.#..#..........#...X#",
+            "#........#..#.##.................#",
             "##################################",
         };
 
@@ -113,47 +113,107 @@ namespace Lunina.EditorTools
         {
             "########################",
             "#......................#",
-            "#...........XXX........#",
-            "#........L..XXX........#",
-            "#.......#########......#",
+            "#......XXX.....b.......#",
+            "#......XXX.L...........#",
+            "#.....######...........#",
             "#......................#",
-            "#...............b......#",
-            "#..====................#",
+            "#.............w...b....#",
+            "#............===.......#",
             "#......................#",
-            "#........o^............#",
-            "#.......#####..........#",
+            "#...................o^.#",
+            "#.................####.#",
             "#......................#",
-            "#......b.......w.......#",
-            "#.............####.....#",
             "#......................#",
+            "#......................#",
+            "#........M.............#",
+            "#......L...............#",
+            "#^.....b...............#",
+            "#===...................#",
+            "#......................#",
+            "#......................#",
+            "#.....w................#",
+            "#....===...............#",
+            "#.................b....#",
+            "#......................#",
+            "#...........###........#",
+            "#......................#",
+            "#..................w...#",
+            "#.................===..#",
+            "#......................#",
+            "#...b................L.#",
+            "#......................#",
+            "#.......M..............#",
+            "#......................#",
+            "#.^.....b..............#",
+            "#.###..................#",
+            "#......................#",
+            "#......................#",
+            "#......===.............#",
+            "#......................#",
+            "#..................b...#",
+            "#..............w.......#",
+            "#.............===......#",
+            "#..L...................#",
             "#....................o.#",
-            "#.........M........#####",
+            "#..................#####",
             "#......................#",
-            "#....w.................#",
-            "#....====..............#",
             "#......................#",
-            "#.L....................#",
-            "####...................#",
+            "#........M.............#",
+            "#......................#",
+            "#........b.............#",
+            "#^.w...................#",
+            "#===...................#",
             "#......................#",
             "#.....o.g..............#",
-            "#....#####........b....#",
-            "#......................#",
-            "#.............w........#",
-            "#...........====.......#",
-            "#......................#",
-            "#..................^...#",
-            "#........M.......#####.#",
-            "#......................#",
-            "#....o...............L.#",
-            "#...#####..............#",
-            "#......................#",
-            "#............w.........#",
-            "#..........#####.......#",
+            "#....#####.............#",
+            "#...................L..#",
+            "#................b.....#",
+            "#..........===.........#",
             "#......................#",
             "#......................#",
-            "#................=====.#",
+            "#.................w....#",
+            "#................===...#",
+            "#..b...................#",
             "#......................#",
-            "#.P..w....^^....o......#",
+            "#.......M..............#",
+            "#......................#",
+            "#^.......b.............#",
+            "#####..................#",
+            "#...........L..........#",
+            "#......................#",
+            "#......w...............#",
+            "#.....====.............#",
+            "#..................b...#",
+            "#......................#",
+            "#............===.......#",
+            "#......................#",
+            "#....................^.#",
+            "#.................####.#",
+            "#......................#",
+            "#......................#",
+            "#........M.............#",
+            "#......................#",
+            "#.......b............L.#",
+            "#..w...................#",
+            "#.====.................#",
+            "#......................#",
+            "#........o.............#",
+            "#.......###............#",
+            "#......................#",
+            "#...................b..#",
+            "#.............===......#",
+            "#......................#",
+            "#......................#",
+            "#.....................^#",
+            "#...................===#",
+            "#..........b...........#",
+            "#...............w......#",
+            "#.L............####....#",
+            "#......................#",
+            "#......................#",
+            "#.......=====..........#",
+            "#......................#",
+            "#.P.w.o.......^^.......#",
             "########################",
         };
 
@@ -181,6 +241,11 @@ namespace Lunina.EditorTools
                 new EditorBuildSettingsScene(BuildDungeon(), true),
                 new EditorBuildSettingsScene(BuildStairs(), true),
                 new EditorBuildSettingsScene(BuildMountOlympus(), true),
+                new EditorBuildSettingsScene(BuildCourtyards(), true),
+                new EditorBuildSettingsScene(BuildStreet(), true),
+                new EditorBuildSettingsScene(BuildStreet(true), true),
+                new EditorBuildSettingsScene(BuildLowerArchive(), true),
+                new EditorBuildSettingsScene(BuildLastShift(), true),
             };
             EditorBuildSettings.scenes = scenes.ToArray();
             AssetDatabase.SaveAssets();
@@ -202,7 +267,7 @@ namespace Lunina.EditorTools
 
             CreateSprite("Floor", null, _circle, new Color(0.12f, 0.06f, 0.07f), new Vector2(-2.6f, -3.4f), new Vector2(9f, 2f), -10);
 
-            // The Keeper, big and dim, behind the hero; faint red glow and his mutterings, quietly.
+            // The Keeper, big and dim, behind the hero; faint red glow.
             var keeper = new GameObject("Menu Keeper");
             keeper.transform.position = new Vector2(-1.5f, -0.2f);
             var keeperArt = CharacterArtImporter.Load("Keeper");
@@ -211,13 +276,6 @@ namespace Lunina.EditorTools
                 : CreateSprite("Visual", keeper.transform, _triangle, Bone, keeper.transform.position, new Vector2(2.2f, 4.2f), 5);
             keeperVisual.AddComponent<IdleSway>().Configure(0.06f, 0.02f, 2.5f, 0.6f);
             CreateLight("Keeper Glow", keeper.transform, Light2D.LightType.Point, new Color(1f, 0.1f, 0.08f), 1.4f, 4f);
-            var keeperAudio = keeper.AddComponent<AudioSource>();
-            keeperAudio.playOnAwake = false;
-            keeperAudio.spatialBlend = 0f;
-            keeper.AddComponent<RandomSoundEmitter>().Configure(
-                AudioAssetImporter.Find("HUNTERrandomSounds1", "HUNTERrandomSounds2", "HUNTERrandomSounds3"),
-                new Vector2(4f, 7f), 0.3f, keeperAudio, silenceAfterClip: true); // quiet
-
             // The hero in front.
             var heroArt = CharacterArtImporter.Load("Hero");
             var hero = heroArt != null
@@ -277,13 +335,31 @@ namespace Lunina.EditorTools
         // Dungeon (top-down stealth vs. the Keeper)
         // =====================================================================
 
+        private static void LoadLevelArt()
+        {
+            _square = AssetDatabase.LoadAssetAtPath<Sprite>(ArtFolder + "/Square.png");
+            _circle = AssetDatabase.LoadAssetAtPath<Sprite>(ArtFolder + "/Circle.png");
+            _triangle = AssetDatabase.LoadAssetAtPath<Sprite>(ArtFolder + "/Triangle.png");
+            _wallTile = AssetDatabase.LoadAssetAtPath<Tile>(ArtFolder + "/WallTile.asset");
+            _particleSoft = AssetDatabase.LoadAssetAtPath<Material>("Assets/Resources/Vfx/ParticleSoft.mat");
+            _unlitMaterial = AssetDatabase.LoadAssetAtPath<Material>(ArtFolder + "/VisionCone.mat");
+        }
+
+        public static void BuildDungeonRevision()
+        {
+            LoadLevelArt();
+            BuildDungeon();
+            AssetDatabase.SaveAssets();
+            PracticeBuild.Build();
+        }
+
         private static string BuildDungeon()
         {
             var scene = NewScene();
             CreateCamera(new Color(0.02f, 0.015f, 0.025f), 5.5f, follow: true);
-            CreateLight("Global Light 2D", null, Light2D.LightType.Global, new Color(0.45f, 0.4f, 0.7f), 0.12f, 0f);
+            CreateLight("Global Light 2D", null, Light2D.LightType.Global, new Color(0.65f, 0.5f, 0.36f), 0.12f, 0f);
 
-            var level = BuildTopDownLevel(DungeonMap, new Color(0.11f, 0.09f, 0.1f), new Color(0.26f, 0.2f, 0.22f));
+            var level = BuildTopDownLevel(DungeonMap, new Color(0.16f, 0.135f, 0.12f), new Color(0.26f, 0.2f, 0.22f));
 
             var objective = new GameObject("Objective").AddComponent<ObjectiveTracker>();
             objective.Configure("Ключ", 1, "Найди лестницу");
@@ -291,9 +367,9 @@ namespace Lunina.EditorTools
             var player = CreateTopDownPlayer(level.Marker('P'));
             CreateLight("Player Light", player.transform, Light2D.LightType.Point, new Color(1f, 0.85f, 0.65f), 1.1f, 4.5f);
 
-            CreateCollectible("ржавый ключ", "key", 1, level.Marker('K'), new Color(0.6f, 0.9f, 0.95f)).GetComponent<Collectible>()
-                .ConfigureFeedback(Sfx.KeyPickup, "КЛЮЧ", new Color(0.6f, 0.9f, 0.95f));
-            CreateLight("Key Glint", null, Light2D.LightType.Point, new Color(0.6f, 0.9f, 0.95f), 0.8f, 1.5f).transform.position = level.Marker('K');
+            CreateCollectible("ржавый ключ", "key", 1, level.Marker('K'), new Color(1f, 0.77f, 0.36f)).GetComponent<Collectible>()
+                .ConfigureFeedback(Sfx.KeyPickup, "КЛЮЧ", new Color(1f, 0.77f, 0.36f));
+            CreateLight("Key Glint", null, Light2D.LightType.Point, new Color(1f, 0.77f, 0.36f), 0.8f, 1.5f).transform.position = level.Marker('K');
 
             // Cell bars (solid, rattled by the Keeper) and their interaction points.
             var bars = new Dictionary<int, Transform>();
@@ -333,14 +409,17 @@ namespace Lunina.EditorTools
                 Bone, _triangle, new Vector2(0.8f, 1.4f), LoadDialogue("keeper"),
                 new[] { a, b, c, d, e, f, g, f, e, d, c, b },
                 points.ToArray(), "Хранитель нашёл тебя.", baseGlow: 0.9f);
-            SetFloat(keeper.GetComponent<EnemyAI>(), "chaseSpeed", 4.6f);
+            var brain = keeper.GetComponent<EnemyAI>();
+            SetFloat(brain, "patrolSpeed", 3.6f);
+            SetFloat(brain, "searchSpeed", 5.2f);
+            SetFloat(brain, "chaseSpeed", 9.2f);
             var keeperVoice = keeper.GetComponent<AudioSource>();
             keeperVoice.rolloffMode = AudioRolloffMode.Linear;
             keeperVoice.minDistance = 11f; // camera sits 10 units away on z
             keeperVoice.maxDistance = 30f;
             keeper.AddComponent<RandomSoundEmitter>().Configure(
                 AudioAssetImporter.Find("HUNTERrandomSounds1", "HUNTERrandomSounds2", "HUNTERrandomSounds3"),
-                new Vector2(4f, 7f), 1f, keeperVoice, silenceAfterClip: true); // 4-7 s of silence between phrases
+                new Vector2(6f, 9f), 1f, keeperVoice, silenceAfterClip: true);
 
             // Ambience: "in hell", roughly every 15 seconds anywhere in the dungeon.
             var ambience = new GameObject("Ambience: In Hell");
@@ -453,6 +532,371 @@ namespace Lunina.EditorTools
             return SaveScene(scene, SceneNames.Alleys);
         }
 
+        private static string BuildLowerArchive()
+        {
+            var scene = NewScene();
+            CreateCamera(Color.black,5,false);
+            new GameObject("Lower archive").AddComponent<LowerArchive>();
+            return SaveScene(scene,SceneNames.LowerArchive);
+        }
+
+        private static string BuildLastShift()
+        {
+            var scene = NewScene();
+            CreateCamera(Color.black,5,false);
+            new GameObject("Последняя смена").AddComponent<LastShift>();
+            return SaveScene(scene,SceneNames.LastShift);
+        }
+
+        public static void BuildTen()
+        {
+            var path = BuildLastShift();
+            var scenes = new List<EditorBuildSettingsScene>(EditorBuildSettings.scenes);
+            scenes.RemoveAll(s => s.path == path);
+            scenes.Add(new EditorBuildSettingsScene(path,true));
+            EditorBuildSettings.scenes = scenes.ToArray();
+            AssetDatabase.SaveAssets();
+            PracticeBuild.Build();
+        }
+
+        public static void BuildApproachRevision()
+        {
+            LoadLevelArt();
+            BuildCourtyards();
+            BuildStreet();
+            PracticeBuild.Build();
+        }
+
+        private static bool ApproachFloor(int x,int row,int end)
+        {
+            if (x>=end-3) return row>=5 && row<=7;
+            if (row<2 || row>10) return false;
+            // Concrete planters beside the crossings break sight lines.
+            int offset=x-35;
+            return !(x<end-5 && offset%7<3 && (row==4 || row==8));
+        }
+
+        public static void BuildWatchRevision()
+        {
+            BuildSixOnly();
+            BuildSevenOnly();
+            BuildEightOnly();
+            PracticeBuild.Build();
+        }
+
+        private static Transform Watchman(float x, float y)
+        {
+            var guard = CreateSprite("ГБР",null,CharacterArtImporter.Load("Guard"),Color.white,
+                new Vector2(x,y),Vector2.one*1.55f,11);
+            var eyes = guard.AddComponent<EnemyPerception>();
+            eyes.enabled = false;
+            eyes.ObstacleMask = 1 << 8;
+            SetFloat(eyes,"viewAngle",90);
+            SetFloat(eyes,"viewDistance",5.7f);
+            SetFloat(eyes,"proximityRadius",.62f);
+            var cone = new GameObject("Sight");
+            cone.transform.SetParent(guard.transform,false);
+            cone.AddComponent<VisionConeRenderer>().Perception = eyes;
+            var mesh = cone.GetComponent<MeshRenderer>();
+            mesh.sharedMaterial = AssetDatabase.LoadAssetAtPath<Material>(ArtFolder + "/VisionCone.mat");
+            mesh.sortingOrder = 3;
+            return guard.transform;
+        }
+
+        public static void BuildArchiveRevision()
+        {
+            LoadLevelArt();
+            BuildStreet(true);
+            PracticeBuild.Build();
+        }
+
+        public static void BuildEightOnly() => BuildBankRoute(true);
+        public static void BuildSevenOnly() => BuildBankRoute(false);
+
+        private static void BuildBankRoute(bool archive)
+        {
+            _square = AssetDatabase.LoadAssetAtPath<Sprite>(ArtFolder + "/Square.png");
+            _circle = AssetDatabase.LoadAssetAtPath<Sprite>(ArtFolder + "/Circle.png");
+            _wallTile = AssetDatabase.LoadAssetAtPath<Tile>(ArtFolder + "/WallTile.asset");
+            string path = BuildStreet(archive);
+            var scenes = new List<EditorBuildSettingsScene>(EditorBuildSettings.scenes);
+            scenes.RemoveAll(s => s.path == path);
+            scenes.Add(new EditorBuildSettingsScene(path,true));
+            EditorBuildSettings.scenes = scenes.ToArray();
+            AssetDatabase.SaveAssets();
+        }
+
+        private static string BuildStreet(bool archive = false)
+        {
+            var scene = NewScene();
+            CreateCamera(Bruise,5.6f,true);
+            CreateLight("Street lights",null,Light2D.LightType.Global,Color.white,1f,0f);
+            var map = new string[archive ? 34 : 14];
+            for(int y=0;y<map.Length;y++)
+            {
+                var row = new string('#',archive ? 55 : 60).ToCharArray();
+                for(int x=1;x<39;x++)
+                    if (y>=4 && y<=8 || y>=9 && y<=11 && x>=25 && x<=27) row[x]='.';
+                if (!archive)
+                    for(int x=35;x<59;x++) row[x]=ApproachFloor(x,y,59) ? '.' : '#';
+                if (archive)
+                {
+                    if (y>=4 && y<=11)
+                        for(int x=42;x<=(y<9 ? 52 : 47);x++)
+                            if (y>4 || x>=46) row[x]='.';
+                    if (y==3) row[31]=row[32]=row[33]='.';
+                    if (y>=13 && y<=31)
+                    {
+                        for(int x=1;x<=32;x++)
+                        {
+                            // Only the paired offices share a side door.
+                            bool partition = x==7 || x==14 || x==20 || x==26;
+                            if (y<=16 && partition && !(x==20 && y==15)) continue;
+                            if (y>=28 && partition && !(x==14 && y==29)) continue;
+                            if ((y==17 || y==27) && !BankArchive.IsOfficeEntrance(x,y==17)) continue;
+                            if (y==21 && (x>=4 && x<=7 || x>=19 && x<=20)) continue;
+                            if (y==23 && (x>=13 && x<=14 || x>=26 && x<=29)) continue;
+                            row[x]='.';
+                        }
+                    }
+                    for(int x=34;x<39;x++) row[x]='#';
+                }
+                map[y] = new string(row);
+            }
+            BuildTopDownLevel(map,new Color(.19f,.23f,.28f),new Color(.14f,.16f,.21f));
+            const float lane = StreetWatch.Lane;
+            GameObject Block(string name,float x,float y,float w,float h,Color tint,int order=1)
+                => CreateSprite(name,null,_square,tint,new Vector2(x,y),new Vector2(w,h),order);
+            var dark = new Color(.055f,.07f,.11f);
+            var gold = new Color(1,.68f,.16f);
+            var mint = new Color(.26f,1,.75f);
+            var watch = new GameObject("Service street").AddComponent<StreetWatch>();
+            watch.Hero = CreateTopDownPlayer(archive ? new Vector2(16,-21.5f) : new Vector2(2.5f,lane)).GetComponent<PlayerTopDownController>();
+            for(int x=2;x<(archive ? 34 : 38);x+=2)
+            {
+                Block("Road paint",x,lane,1,.06f,new Color(.7f,.75f,.8f,.34f),-4);
+                if(x<25 || x>28) Block("Kerb",x,-8,1.9f,.14f,x%4==0?gold:dark);
+                Block("Kerb",x,-3,1.9f,.14f,x%4==0?gold:dark);
+            }
+            if (!archive) foreach(float y in new[]{-1.65f,-9.5f})
+            for(int x=3;x<34;x+=6)
+            {
+                if(y < -8 && x==27) continue;
+                Block("Van",x,y,5.3f,2.25f,dark);
+                Block("Cargo",x-.6f,y,3.8f,2,x%4==1?Teal:Bone,2);
+                Block("Cab",x+1.93f,y,1.12f,1.85f,Bruise,2);
+                Block("Glass",x+2.11f,y,.46f,1.55f,Teal,3);
+                for(int j=-1;j<=1;j+=2)
+                {
+                    Block("Lamp",x+2.6f,y+j*.71f,.15f,.34f,gold,4);
+                    Block("Tail",x-2.56f,y+j*.7f,.18f,.39f,Color.red,4);
+                }
+                for(int j=0;j<6;j++) Block("Roof",x-2+j*.55f,y,.07f,1.6f,new Color(0,0,0,.2f),3);
+            }
+            var bin = Block("Bin",7.5f,lane,1,1,Color.white,12);
+            watch.Bin=bin.AddComponent<TrashBin>();
+            bin.AddComponent<BoxCollider2D>().isTrigger=true;
+            var red=new Color(1,.18f,.15f,.25f);
+            watch.Patrol=Watchman(15,lane);
+            watch.Sentry=Watchman(32,lane);
+            watch.Beam=Block("Watch",30.5f,lane,5,5,red).transform;
+            watch.Dogs=new SpriteRenderer[2];
+            for(int i=0;i<2;i++)
+            {
+                Vector2 pos = i==0 ? new Vector2(16,-4.5f) : new Vector2(20,-7);
+                var dog=CreateSprite("Dog",null,_circle,Color.white,pos,Vector2.one,13);
+                watch.Dogs[i]=dog.GetComponent<SpriteRenderer>();
+                CreateSprite("Scent",dog.transform,_circle,new Color(1,.66f,.13f,.32f),pos,
+                    Vector2.one*StreetWatch.Radius*2,3);
+            }
+            if(archive)
+            {
+                var bank = new GameObject("Bank archive").AddComponent<BankArchive>();
+                bank.Watch = watch;
+                watch.Archive = bank;
+                var rooms = new[]{3.5f,10.5f,17.5f,23.5f,29.5f};
+                var inks = new[]{Teal,Blood,Bruise,new Color(.46f,.24f,.14f),new Color(.12f,.29f,.31f)};
+                for(int wing=0;wing<2;wing++)
+                for(int col=0;col<rooms.Length;col++)
+                {
+                    float x=rooms[col], y=wing==0 ? -13.55f : -29.55f;
+                    var tint=inks[(col+wing*2)%inks.Length];
+                    Block("Office rug",x,y,4.35f,2.48f,tint,-6);
+                    var table=Block("Writing desk",x,y,3.25f,1.22f,dark,1).transform;
+                    Block("Brass",x,y-.55f,3.15f,.065f,gold,2).transform.SetParent(table,true);
+                    Block("File",x-.97f,y+.05f,.55f,.68f,Bone,2).transform.SetParent(table,true);
+                    table.Find("File").rotation=Quaternion.Euler(0,0,9);
+                    Block("Stamp",x+.96f,y,.32f,.32f,tint,2).transform.SetParent(table,true);
+                    Block("Inkwell",x+.96f,y+.05f,.17f,.17f,gold,3).transform.SetParent(table,true);
+                    if (wing==0 && col==0)
+                    {
+                        bank.CoverTable=table;
+                        bank.Hatch=Block("Hatch rim",x,y,1.9f,1.46f,new Color(.39f,.44f,.47f),0).transform;
+                        Block("Shaft",x,y,1.66f,1.23f,new Color(.02f,.025f,.04f),1).transform.SetParent(bank.Hatch,true);
+                        for(int j=-1;j<=1;j+=2)
+                            Block("Rail",x+j*.42f,y,.08f,1.15f,Bone,2).transform.SetParent(bank.Hatch,true);
+                        for(int j=-1;j<=1;j++)
+                            Block("Rung",x,y+j*.36f,.84f,.08f,gold,3).transform.SetParent(bank.Hatch,true);
+                        bank.Hatch.gameObject.SetActive(false);
+                    }
+                }
+                bank.Plates = new Transform[4];
+                bank.Sweeps = new Transform[4];
+                var desks=new[]{1,1,3,2};
+                for(int i=0;i<4;i++)
+                {
+                    bool north=i%2==0;
+                    bank.Plates[i]=Block("Seal "+i,rooms[desks[i]],north ? -13.55f : -29.55f,1,1,Color.white,4).transform;
+                    bank.Sweeps[i]=Watchman(i<2 ? 9.5f : 23.5f,north ? -18.5f : -24.5f);
+                }
+                for(int i=0;i<8;i++)
+                {
+                    Block("Gilt trim",i*4+2,-21.5f,3.65f,.05f,gold,-5);
+                    Block("Pillar",i*4+2,-1.6f,1.3f,2.5f,Bruise);
+                    Block("Lamp",i*4+2,-2.5f,.65f,.22f,gold,3);
+                }
+                Block("Clock surround",32,-5.5f,3.2f,4.65f,dark);
+                bank.Clock=Block("Clock lock",32,-5.5f,.85f,.85f,Color.white,3).transform;
+                bank.Chamber=new GameObject("Private vault");
+                void Inside(GameObject item) => item.transform.SetParent(bank.Chamber.transform,true);
+                Inside(Block("Velvet",48,-6,6,3.5f,Blood,-2));
+                Inside(Block("Case",48,-6,3.9f,2,dark,1));
+                Inside(Block("Trim",48,-6.9f,3.8f,.1f,gold,2));
+                bank.Display=Block("Water rifle",48,-6,1,1,Color.white,4).transform;
+                Inside(bank.Display.gameObject);
+                bank.Desk=Block("Ledger",45,-9,3.6f,1.7f,Bruise).transform;
+                Inside(bank.Desk.gameObject);
+                Inside(Block("Page",45,-9,1.2f,.93f,Bone,2));
+                Inside(Block("Bucket",50.8f,-6,.82f,.88f,Teal,2));
+                Inside(Block("Water",50.8f,-5.63f,.96f,.18f,Color.cyan,3));
+                return SaveScene(scene,SceneNames.HiddenRoom);
+            }
+            var courtyardBin=Block("Planter bin",38.7f,lane+1.15f,1,1,Color.white,12);
+            watch.CourtyardBin=courtyardBin.AddComponent<TrashBin>();
+            courtyardBin.AddComponent<BoxCollider2D>().isTrigger=true;
+            watch.Entrance=new[]{Watchman(40.5f,-2),Watchman(53.5f,-9)};
+            for(int j=0;j<3;j++)
+            {
+                float x=36.5f+7*j;
+                foreach(float y in new[]{-3.5f,-7.5f})
+                {
+                    Block("Stone planter",x,y,3,.96f,dark,2);
+                    Block("Hedge",x,y,2.72f,.64f,Teal,3);
+                }
+            }
+            for(int j=0;j<2;j++)
+            {
+                float y=j==0 ? -.68f : -10.32f;
+                Block("Bank cornice",47,y,24,.5f,Bruise,2);
+                for(int i=0;i<6;i++)
+                    Block("Bank lamp",36.5f+4*i,y,.72f,.21f,gold,3);
+            }
+            Block("Bank vestibule",57.5f,lane,2.85f,3,dark);
+            Block("Runner",55,lane,4,2.42f,Blood,-3);
+            for(int side=-1;side<=1;side+=2)
+            {
+                Block("Glass door",58,lane+side*.71f,1.3f,1.32f,Teal,2);
+                Block("Handle",57.65f,lane+side*.27f,.19f,.31f,gold,3);
+                Block("Column",56.45f,lane+side*1.88f,.84f,.84f,Bone,3);
+            }
+            Block("Entrance",57,lane,.14f,2.84f,mint,3);
+            return SaveScene(scene,SceneNames.ServiceStreet);
+        }
+
+        public static void BuildSixOnly()
+        {
+            _square = AssetDatabase.LoadAssetAtPath<Sprite>(ArtFolder + "/Square.png");
+            _circle = AssetDatabase.LoadAssetAtPath<Sprite>(ArtFolder + "/Circle.png");
+            _wallTile = AssetDatabase.LoadAssetAtPath<Tile>(ArtFolder + "/WallTile.asset");
+            var path = BuildCourtyards();
+            var scenes = new List<EditorBuildSettingsScene>(EditorBuildSettings.scenes);
+            scenes.RemoveAll(s => s.path == path);
+            scenes.Add(new EditorBuildSettingsScene(path, true));
+            EditorBuildSettings.scenes = scenes.ToArray();
+            AssetDatabase.SaveAssets();
+        }
+
+        private static string BuildCourtyards()
+        {
+            var scene = NewScene();
+            CreateCamera(Bruise, 5.1f, true);
+            CreateLight("Global Light 2D", null, Light2D.LightType.Global, Color.white, 1f, 0f);
+            var map = new string[13];
+            for (int row = 0; row < map.Length; row++)
+            {
+                var cells = new string('#', 68).ToCharArray();
+                for (int x = 1; x < 67; x++)
+                    if (x>=35 ? ApproachFloor(x,row,67) : (row >= 5 && row <= 7) || (row >= 2 && row < 5 && x >= 22 && x <= 24))
+                        cells[x] = '.';
+                map[row] = new string(cells);
+            }
+            BuildTopDownLevel(map, new Color(.23f,.24f,.32f), new Color(.23f,.16f,.26f));
+            const float lane = CourtyardWatch.Lane;
+            var watch = new GameObject("Laundry watch").AddComponent<CourtyardWatch>();
+            watch.Hero = CreateTopDownPlayer(new Vector2(2.5f,lane)).GetComponent<PlayerTopDownController>();
+            GameObject Block(string name, float x, float y, float w, float h, Color color, int order = 1)
+                => CreateSprite(name,null,_square,color,new Vector2(x,y),new Vector2(w,h),order);
+            var mint = new Color(.37f,.99f,.76f);
+            var dark = new Color(.055f,.055f,.115f);
+            var amber = new Color(1,.69f,.29f);
+            for (int x=1;x<37;x+=3)
+            {
+                foreach (float y in new[] {-8.8f,-2f})
+                {
+                    if (y > -4 && x >= 21 && x <= 25) continue;
+                    Block("Window",x,y,1.85f,1.45f,dark);
+                    for (int i=-1;i<=1;i++)
+                        Block("Glass",x+i*.53f,y,.45f,1.15f,(x+i)%4==0 ? amber : Bruise,2);
+                    Block("Sill",x,y-.76f,2,.12f,Teal,3);
+                }
+            }
+            {
+                const float x = 7.8f;
+                var bin = Block("Paper bin",x,lane+.42f,1,1,Color.white,12);
+                bin.AddComponent<TrashBin>();
+                var trigger = bin.AddComponent<BoxCollider2D>();
+                trigger.isTrigger = true;
+                trigger.size = new Vector2(1.2f,1.12f);
+            }
+            Block("Van",2.5f,-3.25f,3.8f,1.7f,dark,3);
+            Block("Van side",2.2f,-3.2f,2.9f,1.35f,Bone,4);
+            Block("Windscreen",4,-3.1f,.55f,.92f,Teal,4);
+            foreach (float x in new[] {1.4f,3.7f})
+                CreateSprite("Tyre",null,_circle,dark,new Vector2(x,-4),Vector2.one*.58f,5);
+            Block("Laundry line",13,-3.1f,13,.055f,dark,4);
+            for(int i=0;i<9;i++)
+                Block("Sheet",7.3f+i*1.4f,-3.47f,1.15f,.74f,i%3==0?Teal:Bone,5);
+            for(int i=0;i<3;i++)
+            {
+                Block("Arrow",23.5f,-5.65f+i*.83f,.10f,.55f,amber);
+                for(int j=-1;j<=1;j+=2)
+                    Block("Chevron",23.5f+j*.13f,-5.49f+i*.83f,.10f,.4f,amber).transform.rotation=Quaternion.Euler(0,0,j*45);
+            }
+            Block("Target",23.5f,-2.5f,2.7f,1.3f,new Color(.92f,.56f,.14f,.32f));
+            for(int n=0;n<4;n++)
+            {
+                float x=36.5f+n*7;
+                foreach(float y in new[]{-3.5f,-7.5f})
+                {
+                    Block("Laundry cart",x,y,2.94f,.96f,dark,2);
+                    for(int i=-1;i<=1;i++) Block("Linen",x+i*.88f,y,.75f,.7f,i==0?Teal:Bone,3);
+                }
+                Block("Drain",x+3.5f,lane,.8f,.8f,dark,-2);
+                for(int i=-1;i<=1;i++) Block("Grate",x+3.5f+i*.22f,lane,.09f,.8f,Bruise,-1);
+            }
+            var gateBin=Block("Gate bin",52.5f,lane+.85f,1,1,Color.white,12);
+            gateBin.AddComponent<TrashBin>();
+            gateBin.AddComponent<BoxCollider2D>().isTrigger=true;
+            watch.Crossing=new[]{Watchman(41,-2),Watchman(55,-9)};
+            for (int j=-1;j<=1;j+=2) Block("Gate frame",66.1f,lane+j*1.24f,.45f,.45f,mint);
+            Block("Gate",66.1f,lane,.22f,2.2f,new Color(.2f,1,.7f,.48f));
+            var red = new Color(1,.26f,.14f,.26f);
+            watch.Patrol = new[] {Watchman(17,lane)};
+            watch.Sentry=Watchman(29,lane);
+            watch.Beam=Block("Checkpoint beam",27.5f,lane,5,3,red).transform;
+            return SaveScene(scene, SceneNames.Courtyards);
+        }
+
         private static void CreateSearchlight(string name, Vector2 position, float centerAngle, float sweep, float speed)
         {
             var go = new GameObject(name);
@@ -466,7 +910,7 @@ namespace Lunina.EditorTools
             SetFloat(perception, "viewDistance", 7.5f);
             SetFloat(perception, "viewAngle", 28f);
             SetFloat(perception, "proximityRadius", 0f);
-            SetFloat(perception, "alertRiseRate", 1.5f);
+            SetFloat(perception, "alertRiseRate", 3f);
             SetFloat(perception, "alertDecayRate", 0.5f);
             SetFloat(perception, "decayDelay", 0.6f);
             SetFloat(perception, "hearingMultiplier", 0f);
@@ -488,24 +932,41 @@ namespace Lunina.EditorTools
         // Intermediate level B: the whispering staircase (vertical platforming)
         // =====================================================================
 
+        public static void BuildCinemaRevision()
+        {
+            LoadLevelArt();
+            BuildStairs();
+            BuildMountOlympus();
+            AssetDatabase.SaveAssets();
+            PracticeBuild.Build();
+        }
+
+        public static void BuildStairsRevision()
+        {
+            LoadLevelArt();
+            BuildStairs();
+            AssetDatabase.SaveAssets();
+            PracticeBuild.Build();
+        }
+
         private static string BuildStairs()
         {
             var scene = NewScene();
             var cam = CreateCamera(new Color(0.06f, 0.05f, 0.09f), 7f, follow: true);
             var rig = cam.GetComponent<CameraRig2D>();
             SetBool(rig, "useBounds", true);
-            Set(rig, "bounds", p => p.rectValue = new Rect(12f, -37f, 0f, 30f)); // locked to the shaft's centre line
+            Set(rig, "bounds", p => p.rectValue = new Rect(12f, 7-StairsMap.Length, 0f, StairsMap.Length-14)); // locked to the shaft's centre line
             CreateLight("Global Light 2D", null, Light2D.LightType.Global, new Color(0.75f, 0.7f, 0.95f), 0.55f, 0f);
 
             var map = StairsMap;
             Vector2 Cell(int col, int row) => new Vector2(col + 0.5f, -row + 0.5f);
 
             // Backdrop: the stairwell's far wall with huge faint shards, getting warmer towards the top.
-            CreateSprite("Shaft Wall", null, _square, new Color(0.1f, 0.08f, 0.13f), new Vector2(12f, -21.5f), new Vector2(24f, 44f), -30);
-            for (var i = 0; i < 9; i++)
+            CreateSprite("Shaft Wall", null, _square, new Color(0.1f, 0.08f, 0.13f), new Vector2(12f, 1f-map.Length*.5f), new Vector2(24f, map.Length), -30);
+            for (var i = 0; i < map.Length/5; i++)
             {
-                var y = -40f + i * 5f;
-                var tint = Color.Lerp(new Color(0.14f, 0.11f, 0.2f), new Color(0.3f, 0.16f, 0.18f), i / 8f);
+                var y = 4f-map.Length + i*5f;
+                var tint = Color.Lerp(new Color(0.14f, 0.11f, 0.2f), new Color(0.3f, 0.16f, 0.18f), i*5f/map.Length);
                 CreateSprite("Shard", null, _triangle, tint, new Vector2(i % 2 == 0 ? 5f : 19f, y), new Vector2(6f, 9f), -29)
                     .transform.rotation = Quaternion.Euler(0f, 0f, i % 2 == 0 ? 12f : -15f);
             }
@@ -518,7 +979,7 @@ namespace Lunina.EditorTools
             walls.color = new Color(0.42f, 0.36f, 0.4f);
 
             var objective = new GameObject("Objective").AddComponent<ObjectiveTracker>();
-            objective.Configure("Монеты курса", 4, "Наверх, к двери!");
+            objective.Configure("Монеты курса", 5, "Наверх, к двери!");
 
             var exitCells = new List<Vector2>();
             var whispers = new[]
@@ -543,7 +1004,7 @@ namespace Lunina.EditorTools
                     {
                         var coin = CreateCollectible("монета курса", "coin", 1, p, new Color(1f, 0.8f, 0.25f)).GetComponent<Collectible>();
                         coin.ConfigureFeedback(Sfx.Coin, "+1 КУРС", new Color(1f, 0.85f, 0.3f));
-                        coin.CollectOnTouch(row == 24); // no Interactor in the platformer: run through coins
+                        coin.CollectOnTouch(map[row].Contains("g")); // no Interactor in the platformer: run through coins
                         CreateLight("Coin Glint", null, Light2D.LightType.Point, new Color(1f, 0.8f, 0.3f), 0.7f, 1.4f).transform.position = p;
                         break;
                     }
@@ -582,10 +1043,11 @@ namespace Lunina.EditorTools
             CreateSprite("Door Arch", null, _triangle, new Color(0.55f, 0.45f, 0.5f), (Vector2)doorCenter + Vector2.up * 1.4f, new Vector2(3.6f, 1.2f), -8);
 
             var player = CreatePlatformerPlayer(start, "Лестница решила, что ты лишняя ступенька.");
+            player.GetComponent<Health>().Configure(Team.Player, 1, 0f);
             SetFloat(player.GetComponent<PlatformerController2D>(), "jumpVelocity", 15f);
             CreateLight("Player Light", player.transform, Light2D.LightType.Point, new Color(1f, 0.85f, 0.7f), 0.9f, 5f);
 
-            CreateEmbers("Dust Motes", new Vector2(12f, -21f), new Vector2(22f, 42f), 5f);
+            CreateEmbers("Dust Motes", new Vector2(12f, 1f-map.Length*.5f), new Vector2(22f, map.Length-2), 12f);
             CreateAmbience("Ambience: Wind", "amb_wind", 0.5f);
             return SaveScene(scene, SceneNames.Stairs);
         }
@@ -691,9 +1153,17 @@ namespace Lunina.EditorTools
 
             // Arena geometry.
             CreateSolid("Summit", new Vector2(-2f, groundY - 1.5f), new Vector2(36f, 3f), new Color(0.85f, 0.85f, 0.9f), 0);
-            CreateSolid("Ledge A", new Vector2(-9f, -3.5f), new Vector2(4f, 0.5f), new Color(0.7f, 0.7f, 0.78f), 0);
-            CreateSolid("Ledge B", new Vector2(-1f, -3.5f), new Vector2(4f, 0.5f), new Color(0.7f, 0.7f, 0.78f), 0);
-            CreateSolid("Ledge C", new Vector2(-5f, -0.8f), new Vector2(3f, 0.5f), new Color(0.7f, 0.7f, 0.78f), 0);
+            void Step(string name, float x, float y, float width)
+            {
+                var go = CreateSolid(name, new Vector2(x,y), new Vector2(width,.45f), new Color(.7f,.7f,.78f), 0);
+                go.GetComponent<BoxCollider2D>().usedByEffector = true;
+                var platform = go.AddComponent<PlatformEffector2D>();
+                platform.useOneWay = true;
+                platform.surfaceArc = 160;
+            }
+            Step("Ledge A", -9, -4.1f, 5);
+            Step("Ledge B", -1, -4.1f, 5);
+            Step("Ledge C", -5, -1.95f, 4.3f);
             CreateSolid("Wall L", new Vector2(-16.5f, 0f), new Vector2(1f, 30f), Color.clear, 0);
             CreateSolid("Wall R", new Vector2(12f, 0f), new Vector2(1f, 30f), Color.clear, 0);
 
@@ -781,7 +1251,7 @@ namespace Lunina.EditorTools
             bossVoiceSource.playOnAwake = false;
             bossVoiceSource.spatialBlend = 0f;
             var bossVoice = boss.AddComponent<RandomSoundEmitter>();
-            bossVoice.Configure(AudioAssetImporter.Find("BOSSrandom", "BOSSrandom1"), new Vector2(6f, 10f), 1f, bossVoiceSource, silenceAfterClip: true);
+            bossVoice.Configure(AudioAssetImporter.Find("BOSSrandom", "BOSSrandom1"), new Vector2(8f, 12f), 1f, bossVoiceSource, silenceAfterClip: true);
 
             var controller = boss.AddComponent<BossController>();
             controller.Voice = bossVoice;
@@ -896,7 +1366,7 @@ namespace Lunina.EditorTools
             player.AddComponent<FootstepAudio>();
             SetMask(platformer, "groundMask", 1 << EnvironmentLayer);
             var health = player.AddComponent<Health>();
-            health.Configure(Team.Player, 5, 1f);
+            health.Configure(Team.Player, 3, 1f);
             var relay = player.AddComponent<PlayerHealthRelay>();
             SetString(relay, "defeatCause", defeatCause);
             var hurtFeedback = player.AddComponent<DamageFeedback>();

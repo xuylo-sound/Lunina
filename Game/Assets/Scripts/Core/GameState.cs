@@ -17,7 +17,13 @@ namespace Lunina.Core
         BossFight,
         GameOver,
         Victory,
-        Ending            // "ЛУ СВОБОДЕН" card, then back to the menu
+        Courtyards,
+        ServiceStreet,
+        HiddenRoom,
+        Reflection,
+        LowerArchive,
+        LastShift,
+        Ending
     }
 
     /// <summary>

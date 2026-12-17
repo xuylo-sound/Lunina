@@ -23,4 +23,19 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/Scenes/MountOlympus.unity
     guid: c390efb452ca7894086faeeec1a77996
+  - enabled: 1
+    path: Assets/Scenes/Courtyards.unity
+    guid: f381fe7978340a540ace45aa3b6556ad
+  - enabled: 1
+    path: Assets/Scenes/ServiceStreet.unity
+    guid: 4f3c9770337789a47a3f625762d77d54
+  - enabled: 1
+    path: Assets/Scenes/HiddenRoom.unity
+    guid: 4d95933780ef3cf4380d55e531a9fc69
+  - enabled: 1
+    path: Assets/Scenes/LowerArchive.unity
+    guid: 0dadae4b1d0216449ba9a1d4670f5239
+  - enabled: 1
+    path: Assets/Scenes/LastShift.unity
+    guid: bf81a5c4b62dee14da9b1e2d031d0433
   m_configObjects: {}

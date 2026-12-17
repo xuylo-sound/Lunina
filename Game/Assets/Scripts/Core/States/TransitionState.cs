@@ -38,6 +38,9 @@ namespace Lunina.Core.States
             // Freeze gameplay while the screen is black: the next scene loads "asleep".
             Time.timeScale = 0f;
 
+            if (_sequence == "seq_ascend")
+                while (Manager.Dialogue.IsBusy) yield return null;
+
             if (_abruptCut)
             {
                 // No easing at all: one frame the street, the next frame nothing (music included), and one hard "cut".
@@ -97,12 +100,10 @@ namespace Lunina.Core.States
         public override IEnumerator Enter()
         {
             Manager.Audio.StopMusic(2.5f);
-            Manager.Audio.Play(Sfx.Victory);
-            if (PlayerLocator.Current != null) VfxService.Play(VfxKind.Confetti, PlayerLocator.Current.position, null, 2f);
-            yield return Manager.Fader.FadeOut(2.5f);
             Time.timeScale = 0f;
-            yield return StoryCamera.Play(Manager, Manager.PublicLine ? "seq_freedom" : "seq_victory");
-            Manager.ChangeState(GameStateId.Ending);
+            yield return Manager.Fader.FadeOut(.6f);
+            yield return StoryCamera.Play(Manager, "seq_victory");
+            Manager.ChangeState(GameStateId.Courtyards);
         }
     }
 }

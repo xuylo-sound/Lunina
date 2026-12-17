@@ -44,6 +44,34 @@ namespace Lunina.EditorTools
             }
         }
 
+        [MenuItem("Lunina/Import Final Art")]
+        public static void ImportFinalArt()
+        {
+            const string folder="Assets/Resources/FinalArt";
+            Directory.CreateDirectory(folder);
+            foreach(string key in new[]{"HEROperson","CHIKATILOperson","MAGNAT","GUN","OT_BEDRA","END","TELEPHONE"})
+            {
+                string path=folder+"/"+key+".png";
+                File.Copy(Path.Combine(SourceFolder,key+".png"),path,true);
+                AssetDatabase.ImportAsset(path,ImportAssetOptions.ForceSynchronousImport);
+                var importer=(TextureImporter)AssetImporter.GetAtPath(path);
+                importer.textureType=TextureImporterType.Sprite;
+                importer.spriteImportMode=SpriteImportMode.Single;
+                importer.spritePixelsPerUnit=key=="GUN" ? 887 : 100;
+                importer.alphaIsTransparency=true;
+                importer.mipmapEnabled=true;
+                importer.filterMode=FilterMode.Trilinear;
+                importer.textureCompression=TextureImporterCompression.Uncompressed;
+                importer.SaveAndReimport();
+            }
+        }
+
+        public static void BuildFinalArt()
+        {
+            ImportFinalArt();
+            PracticeBuild.Build();
+        }
+
         [MenuItem("Lunina/Import Character Art")]
         public static void ImportAll()
         {

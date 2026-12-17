@@ -127,6 +127,7 @@ namespace Lunina.Vfx
             if (scene.name == SceneNames.MainMenu || scene.name == SceneNames.MountOlympus) return;
             var map = Object.FindObjectOfType<Tilemap>();
             if (map == null) return;
+            if (scene.name == SceneNames.Dungeon) DungeonSight.Install(map);
             var tiles = new TileBase[map.GetUsedTilesCount()];
             map.GetUsedTilesNonAlloc(tiles);
             if (tiles.Length == 1 && tiles[0] is Tile original)

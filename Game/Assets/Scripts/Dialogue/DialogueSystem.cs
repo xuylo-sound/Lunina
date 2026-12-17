@@ -40,6 +40,24 @@ namespace Lunina.Dialogue
         private Canvas _subtitles;
         private RectTransform _panel;
         private bool _upper;
+        private string _timedCaption;
+        private bool _raiseCaption;
+
+        // These scenes already have a timeline. Only restart the typewriter when the cue changes.
+        public void SetTimedCaption(string cue,bool raise=false)
+        {
+            _raiseCaption=raise;
+            if(string.IsNullOrEmpty(cue)) cue=null;
+            if(cue==_timedCaption) return;
+            Clear();
+            if(string.IsNullOrEmpty(cue)) return;
+            _timedCaption=cue;
+            _raiseCaption=raise;
+            int split=cue.IndexOf("    ",System.StringComparison.Ordinal);
+            string speaker=split<0 ? "ЛУ" : cue.Substring(0,split);
+            string body=split<0 ? cue : cue.Substring(split+4);
+            PlaySequence(new[]{new DialogueLine(speaker,body,60)});
+        }
         private Camera _camera;
 
         private void LateUpdate()
@@ -47,9 +65,13 @@ namespace Lunina.Dialogue
             if (_group.alpha == 0f) return;
             if (_subtitles.enabled == PauseMenu.IsPaused)
                 _subtitles.enabled = !PauseMenu.IsPaused;
+        }
+
+        private void PositionLine()
+        {
             if (_camera == null) _camera = Camera.main;
             var player = PlayerLocator.Current;
-            bool high = false;
+            bool high = _raiseCaption;
             if (Time.timeScale > 0 && player != null && _camera != null)
             {
                 float y = _camera.WorldToViewportPoint(player.position).y;
@@ -198,6 +220,8 @@ namespace Lunina.Dialogue
         /// <summary>Stops everything and hides the subtitle immediately.</summary>
         public void Clear()
         {
+            _timedCaption=null;
+            _raiseCaption=false;
             StopBarks();
             if (_sequenceRoutine != null) StopCoroutine(_sequenceRoutine);
             _sequenceRoutine = null;
@@ -219,6 +243,7 @@ namespace Lunina.Dialogue
 
         private IEnumerator ShowLine(DialogueLine line, AudioSource emitter)
         {
+            PositionLine();
             _speaker.text = line.Speaker ?? string.Empty;
             _body.text = string.Empty;
             _group.alpha = 1f;
@@ -237,6 +262,8 @@ namespace Lunina.Dialogue
             // Typewriter reveal (unscaled so it works during pauses / transitions), with the typing sound looping.
             var elapsed = 0f;
             var speed = charactersPerSecond * GameSettings.TextSpeed;
+            // A fixed cinematic cue must finish typing before the next frame of dialogue.
+            if (_timedCaption != null) speed = Mathf.Max(speed, text.Length / 1.25f);
             var revealTime = text.Length / Mathf.Max(1f, speed);
             StartTypingSound();
             while (elapsed < revealTime)
@@ -259,6 +286,7 @@ namespace Lunina.Dialogue
 
         private void StartTypingSound()
         {
+            if (AudioService.Instance != null && AudioService.Instance.ThemeOnly) return;
             var cue = AudioService.Instance != null && AudioService.Instance.Library != null
                 ? AudioService.Instance.Library.Text
                 : null;

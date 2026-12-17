@@ -31,6 +31,46 @@ namespace Lunina.Core
         public static bool Fullscreen { get; private set; } = true;
         public static bool VSync { get; private set; } = true;
 
+        private static readonly Vector2Int[] Sizes =
+        {
+            new Vector2Int(1280, 720), new Vector2Int(1600, 900),
+            new Vector2Int(1920, 1080), new Vector2Int(2560, 1440)
+        };
+        private static int _size = -1;
+        public static string ResolutionLabel
+        {
+            get
+            {
+                var size = _size < 0 ? new Vector2Int(Screen.width, Screen.height) : Sizes[_size];
+                string name = size.x == 1920 && size.y == 1080 ? " Full HD" :
+                    size.x == 2560 && size.y == 1440 ? " 2K" : "";
+                return $"{size.x} × {size.y}{name}";
+            }
+        }
+
+        public static void NextResolution()
+        {
+            if (_size < 0) _size = Array.IndexOf(Sizes, new Vector2Int(Screen.width, Screen.height));
+            _size = (_size + 1) % Sizes.Length;
+            PlayerPrefs.SetInt(Prefix + "resolutionWidth", Sizes[_size].x);
+            PlayerPrefs.Save();
+            ApplyDisplay();
+            Changed?.Invoke();
+        }
+
+        private static void ApplyDisplay()
+        {
+            if (Application.isEditor) return;
+            if (_size < 0)
+            {
+                if (Screen.fullScreen != Fullscreen) Screen.fullScreen = Fullscreen;
+                return;
+            }
+            var size = Sizes[_size];
+            Screen.SetResolution(size.x, size.y,
+                Fullscreen ? FullScreenMode.FullScreenWindow : FullScreenMode.Windowed);
+        }
+
         private static bool _loaded;
 
         /// <summary>Called by the GameManager on boot. Safe to call more than once.</summary>
@@ -38,6 +78,8 @@ namespace Lunina.Core
         {
             if (_loaded) return;
             _loaded = true;
+            int width = PlayerPrefs.GetInt(Prefix + "resolutionWidth", 0);
+            _size = Array.FindIndex(Sizes, s => s.x == width);
 
             MasterVolume = PlayerPrefs.GetFloat(Prefix + "master", MasterVolume);
             MusicVolume = PlayerPrefs.GetFloat(Prefix + "music", MusicVolume);
@@ -50,6 +92,7 @@ namespace Lunina.Core
             Brightness = PlayerPrefs.GetFloat(Prefix + "brightness", Brightness);
             PostEffects = PlayerPrefs.GetInt(Prefix + "postFx", PostEffects ? 1 : 0) == 1;
             Fullscreen = PlayerPrefs.GetInt(Prefix + "fullscreen", Screen.fullScreen ? 1 : 0) == 1;
+            ApplyDisplay();
             VSync = PlayerPrefs.GetInt(Prefix + "vsync", VSync ? 1 : 0) == 1;
             Apply();
         }
@@ -76,7 +119,11 @@ namespace Lunina.Core
         public static void SetTextSpeed(float v) => SetFloat("textSpeed", Mathf.Clamp(v, 0.5f, 2f), x => TextSpeed = x, clamp01: false);
         public static void SetBrightness(float v) => SetFloat("brightness", Mathf.Clamp(v, -1f, 1f), x => Brightness = x, clamp01: false);
         public static void SetPostEffects(bool on) => SetBool("postFx", on, x => PostEffects = x);
-        public static void SetFullscreen(bool on) => SetBool("fullscreen", on, x => Fullscreen = x);
+        public static void SetFullscreen(bool on)
+        {
+            SetBool("fullscreen", on, x => Fullscreen = x);
+            ApplyDisplay();
+        }
         public static void SetVSync(bool on) => SetBool("vsync", on, x => VSync = x);
 
         /// <summary>Back to defaults (keeps the window mode).</summary>
@@ -122,7 +169,6 @@ namespace Lunina.Core
         {
             AudioListener.volume = MasterVolume;
             QualitySettings.vSyncCount = VSync ? 1 : 0;
-            if (!Application.isEditor && Screen.fullScreen != Fullscreen) Screen.fullScreen = Fullscreen;
             Changed?.Invoke();
         }
 

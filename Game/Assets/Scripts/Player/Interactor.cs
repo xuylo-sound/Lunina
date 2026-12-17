@@ -18,6 +18,7 @@ namespace Lunina.Player
         private IInteractable _current;
         private float _holdTime;
         private string _lastPrompt;
+        private string _action;
         private string _pressHint;
         private string _holdHint;
         private float _lastProgress = -1f;
@@ -30,12 +31,13 @@ namespace Lunina.Player
         {
             if (Time.timeScale == 0f) return;
             var nearest = FindNearest();
-            if (nearest != _current)
+            if (nearest != _current || (nearest != null && _action != nearest.Prompt))
             {
                 CancelHold();
                 _current = nearest;
                 if (nearest != null)
                 {
+                    _action = nearest.Prompt;
                     _pressHint = $"[E / Y] {nearest.Prompt}";
                     _holdHint = $"[Удерживай E / Y] {nearest.Prompt}";
                 }
@@ -83,6 +85,8 @@ namespace Lunina.Player
             {
                 var candidate = _hits[i].GetComponentInParent<IInteractable>();
                 if (candidate == null || !candidate.CanInteract(this)) continue;
+                if (gameObject.scene.name == SceneNames.Dungeon &&
+                    Physics2D.Linecast(transform.position, _hits[i].transform.position, 1 << 8)) continue;
 
                 var d = ((Vector2)_hits[i].bounds.ClosestPoint(transform.position) - (Vector2)transform.position).sqrMagnitude;
                 if (d >= bestDistance) continue;

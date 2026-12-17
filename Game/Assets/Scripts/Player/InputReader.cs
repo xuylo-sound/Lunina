@@ -19,7 +19,7 @@ namespace Lunina.Player
         private InputAction _attack;
         private InputAction _lure;
 
-        private static bool Blocked => Time.timeScale == 0f || PauseMenu.BlocksGameplayInput;
+        private bool Blocked => !isActiveAndEnabled || Time.timeScale == 0f || PauseMenu.BlocksGameplayInput;
 
         public Vector2 Move => Blocked ? Vector2.zero : _move.ReadValue<Vector2>();
         public bool InteractPressed => !Blocked && _interact.WasPressedThisFrame();
@@ -48,6 +48,7 @@ namespace Lunina.Player
 
             _sprint = new InputAction("Sprint", InputActionType.Button);
             _sprint.AddBinding("<Keyboard>/leftShift");
+            _sprint.AddBinding("<Keyboard>/rightShift");
             _sprint.AddBinding("<Gamepad>/leftShoulder");
 
             _jump = new InputAction("Jump", InputActionType.Button);

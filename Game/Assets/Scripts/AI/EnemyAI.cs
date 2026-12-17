@@ -23,7 +23,7 @@ namespace Lunina.AI
         [Header("Movement")]
         [SerializeField] private float patrolSpeed = 1.8f;
         [SerializeField] private float searchSpeed = 2.6f;
-        [SerializeField] private float chaseSpeed = 4.2f;
+        [SerializeField] private float chaseSpeed = Lunina.Player.SprintStamina.Speed;
         [Tooltip("Degrees per second the head/vision cone can turn.")]
         [SerializeField] private float turnSpeed = 300f;
         [SerializeField] private float arriveDistance = 0.2f;
@@ -235,6 +235,7 @@ namespace Lunina.AI
             if (SurfaceDistanceTo(player) > catchDistance) return;
 
             _hasCaughtPlayer = true;
+            player.GetComponent<Lunina.Player.PlayerTopDownController>()?.LockAfterCapture();
             Stop();
             dialogue?.TryPlay("caught");
             EventBus.Publish(new PlayerDefeatedEvent { Cause = catchMessage });

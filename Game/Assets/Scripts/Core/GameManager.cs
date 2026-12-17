@@ -19,7 +19,7 @@ namespace Lunina.Core
     /// scene loads, so pressing Play in any mission scene starts that mission directly.
     ///
     /// Flow: MainMenu -> BankHeist -> BankToAlleys -> Alleys -> HeistToDungeon (abrupt cut) -> Dungeon
-    /// -> DungeonToStairs -> Stairs -> StairsToMountain -> BossFight -> Victory -> Ending ("ЛУ СВОБОДЕН") -> MainMenu,
+    /// -> DungeonToStairs -> Stairs -> StairsToMountain -> BossFight -> Victory -> Courtyards -> ServiceStreet -> HiddenRoom -> Reflection -> LowerArchive -> LastShift -> Ending -> MainMenu,
     /// with GameOver looping back to the failed mission. Also owns the settings and pause menus, post-processing
     /// and the persistent EventSystem the menus navigate with.
     /// </summary>
@@ -27,6 +27,27 @@ namespace Lunina.Core
     public sealed class GameManager : MonoBehaviour
     {
         public static GameManager Instance { get; private set; }
+
+        public const string CompletedKey = "Lunina.Completed";
+        public const string MenuThemeKey = "Lunina.MenuOutro";
+        public bool Completed => PlayerPrefs.GetInt(CompletedKey, 0) == 1;
+        public bool UseMenuOutro => Completed && PlayerPrefs.GetInt(MenuThemeKey, 1) == 1;
+
+        public void SelectMenuTheme(bool outro)
+        {
+            if (!Completed || Current?.Id != GameStateId.MainMenu) return;
+            Audio.PlayTheme(outro);
+            PlayerPrefs.SetInt(MenuThemeKey, outro ? 1 : 0);
+            PlayerPrefs.Save();
+        }
+
+        public void BeginFinale()
+        {
+            Dialogue.Clear();
+            Audio.PlayTheme(outro: true);
+            PlayerPrefs.SetInt(CompletedKey, 1);
+            PlayerPrefs.Save();
+        }
 
         public const string LineKey = "Lunina.PublicLine";
         public bool PublicLine => PlayerPrefs.GetInt(LineKey, 0) == 1;
@@ -114,9 +135,15 @@ namespace Lunina.Core
             _stateFactory[GameStateId.StairsToMountain] = () => new TransitionState(this,
                 GameStateId.StairsToMountain, GameStateId.BossFight, SceneNames.MountOlympus,
                 sequence: "seq_ascend", abruptCut: false, holdSeconds: 1f);
+            _stateFactory[GameStateId.HiddenRoom] = () => new BankReturnState(this);
+            _stateFactory[GameStateId.ServiceStreet] = () => new StreetState(this);
+            _stateFactory[GameStateId.Courtyards] = () => new CourtyardsState(this);
             _stateFactory[GameStateId.BossFight] = () => new BossFightState(this);
             _stateFactory[GameStateId.GameOver] = () => new GameOverState(this);
             _stateFactory[GameStateId.Victory] = () => new VictoryState(this);
+            _stateFactory[GameStateId.Reflection] = () => new ReflectionState(this);
+            _stateFactory[GameStateId.LowerArchive] = () => new LowerArchiveState(this);
+            _stateFactory[GameStateId.LastShift] = () => new LastShiftState(this);
             _stateFactory[GameStateId.Ending] = () => new EndingState(this);
         }
 
@@ -228,6 +255,11 @@ namespace Lunina.Core
                 case SceneNames.Alleys: return GameStateId.Alleys;
                 case SceneNames.Dungeon: return GameStateId.Dungeon;
                 case SceneNames.Stairs: return GameStateId.Stairs;
+                case SceneNames.LastShift: return GameStateId.LastShift;
+                case SceneNames.LowerArchive: return GameStateId.LowerArchive;
+                case SceneNames.HiddenRoom: return GameStateId.HiddenRoom;
+                case SceneNames.ServiceStreet: return GameStateId.ServiceStreet;
+                case SceneNames.Courtyards: return GameStateId.Courtyards;
                 case SceneNames.MountOlympus: return GameStateId.BossFight;
                 default: return GameStateId.None;
             }

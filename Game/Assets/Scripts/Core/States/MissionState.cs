@@ -11,15 +11,13 @@ namespace Lunina.Core.States
     public abstract class MissionState : GameState
     {
         private const string ProgressKey = "Lunina.Chapter";
-        public static int Unlocked => Mathf.Clamp(PlayerPrefs.GetInt(ProgressKey, 1), 1, 5);
+        public static int Unlocked => Mathf.Clamp(PlayerPrefs.GetInt(ProgressKey, 1), 1, 10);
 
         protected MissionState(GameManager manager) : base(manager) { }
 
         protected abstract string SceneName { get; }
         protected abstract MissionId Mission { get; }
         protected abstract GameStateId NextState { get; }
-        /// <summary>Music track number; music/&lt;n&gt;.mp3 plays during the mission (0 = no music, only ambience).</summary>
-        protected abstract int MusicTrack { get; }
         /// <summary>Chapter number and name shown on the title card as the level appears.</summary>
         public abstract int Chapter { get; }
         public abstract string Title { get; }
@@ -61,7 +59,7 @@ namespace Lunina.Core.States
             }
             Time.timeScale = 1f; // world wakes up as the fade-in starts
             Manager.Audio.Play(Sfx.StartLevel);
-            Manager.Audio.PlayMusic(Manager.Audio.Library != null ? Manager.Audio.Library.MusicForLevel(MusicTrack) : null);
+            Manager.Audio.PlayMissionAudio(Chapter);
             Manager.Hud.ShowTitle($"ГЛАВА {Chapter}", Title);
             yield return Manager.Fader.FadeIn(FadeInDuration);
 
@@ -85,6 +83,16 @@ namespace Lunina.Core.States
 
         private void OnPlayerDefeated(PlayerDefeatedEvent evt)
         {
+            if (Id == GameStateId.Stairs)
+            {
+                Time.timeScale = 0f;
+                Manager.Dialogue.Clear();
+                Manager.Audio.Play(Sfx.PlayerHurt);
+                Manager.Fader.CutToBlack();
+                Manager.ForceReloadNextScene = true;
+                Manager.ChangeState(Id);
+                return;
+            }
             Manager.RetryState = Id;
             Manager.LastDefeatCause = evt.Cause;
             Manager.ChangeState(GameStateId.GameOver);
@@ -98,7 +106,6 @@ namespace Lunina.Core.States
         protected override string SceneName => SceneNames.BankHeist;
         protected override MissionId Mission => MissionId.BankHeist;
         protected override GameStateId NextState => GameStateId.BankToAlleys;
-        protected override int MusicTrack => 1;
         public override int Chapter => 1;
         public override string Title => "ОГРАБЛЕНИЕ";
         protected override string IntroSequence => "seq_heist_intro";
@@ -112,7 +119,6 @@ namespace Lunina.Core.States
         protected override string SceneName => SceneNames.Alleys;
         protected override MissionId Mission => MissionId.Alleys;
         protected override GameStateId NextState => GameStateId.HeistToDungeon;
-        protected override int MusicTrack => 1; // the heist theme keeps going: same chase, different streets
         public override int Chapter => 2;
         public override string Title => "ПОДВОРОТНИ";
         protected override float FadeInDuration => 1f;
@@ -126,7 +132,6 @@ namespace Lunina.Core.States
         protected override string SceneName => SceneNames.Dungeon;
         protected override MissionId Mission => MissionId.Dungeon;
         protected override GameStateId NextState => GameStateId.DungeonToStairs;
-        protected override int MusicTrack => 2;
         public override int Chapter => 3;
         public override string Title => "ПОДЗЕМЕЛЬЕ";
         // Slow fade: eyes adjusting to the dark after the abrupt cut.
@@ -136,16 +141,74 @@ namespace Lunina.Core.States
     /// <summary>Intermediate level: the whispering staircase, a vertical platforming climb before the boss.</summary>
     public sealed class StairsState : MissionState
     {
-        public StairsState(GameManager m) : base(m) { }
+        private readonly bool _retry;
+        public StairsState(GameManager m) : base(m) { _retry = m.ForceReloadNextScene; }
         public override GameStateId Id => GameStateId.Stairs;
         protected override string SceneName => SceneNames.Stairs;
         protected override MissionId Mission => MissionId.Stairs;
         protected override GameStateId NextState => GameStateId.StairsToMountain;
-        protected override int MusicTrack => 2;
         public override int Chapter => 4;
         public override string Title => "ШЕПЧУЩАЯ ЛЕСТНИЦА";
-        protected override float FadeInDuration => 1.2f;
-        protected override string IntroSequence => "seq_stairs_intro";
+        protected override float FadeInDuration => _retry ? .3f : 1.2f;
+        protected override string IntroSequence => _retry ? string.Empty : "seq_stairs_intro";
+    }
+
+    public sealed class CourtyardsState : MissionState
+    {
+        public CourtyardsState(GameManager m) : base(m) { }
+        public override GameStateId Id => GameStateId.Courtyards;
+        protected override string SceneName => SceneNames.Courtyards;
+        protected override MissionId Mission => MissionId.Courtyards;
+        protected override GameStateId NextState => GameStateId.ServiceStreet;
+        public override int Chapter => 6;
+        public override string Title => "ДВОРЫ ПОСЛЕ ЗАКРЫТИЯ";
+        protected override string IntroSequence => "seq_yard";
+    }
+
+    public sealed class StreetState : MissionState
+    {
+        public StreetState(GameManager m) : base(m) { }
+        public override GameStateId Id => GameStateId.ServiceStreet;
+        protected override string SceneName => SceneNames.ServiceStreet;
+        protected override MissionId Mission => MissionId.ServiceStreet;
+        protected override GameStateId NextState => GameStateId.HiddenRoom;
+        public override int Chapter => 7;
+        public override string Title => "СЛУЖЕБНАЯ УЛИЦА";
+        protected override string IntroSequence => "seq_gate";
+    }
+
+    public sealed class BankReturnState : MissionState
+    {
+        public BankReturnState(GameManager m) : base(m) { }
+        public override GameStateId Id => GameStateId.HiddenRoom;
+        protected override string SceneName => SceneNames.HiddenRoom;
+        protected override MissionId Mission => MissionId.HiddenRoom;
+        protected override GameStateId NextState => GameStateId.Reflection;
+        public override int Chapter => 8;
+        public override string Title => "КОМНАТА ЗА ПЛАНОМ";
+        protected override string IntroSequence => "seq_plans";
+    }
+
+    public sealed class LowerArchiveState : MissionState
+    {
+        public LowerArchiveState(GameManager m) : base(m) { }
+        public override GameStateId Id => GameStateId.LowerArchive;
+        protected override string SceneName => SceneNames.LowerArchive;
+        protected override MissionId Mission => MissionId.LowerArchive;
+        protected override GameStateId NextState => GameStateId.LastShift;
+        public override int Chapter => 9;
+        public override string Title => "НИЖНИЙ АРХИВ";
+    }
+
+    public sealed class LastShiftState : MissionState
+    {
+        public LastShiftState(GameManager m) : base(m) { }
+        public override GameStateId Id => GameStateId.LastShift;
+        protected override string SceneName => SceneNames.LastShift;
+        protected override MissionId Mission => MissionId.LastShift;
+        protected override GameStateId NextState => GameStateId.Ending;
+        public override int Chapter => 10;
+        public override string Title => "ПОСЛЕДНЯЯ СМЕНА";
     }
 
     public sealed class BossFightState : MissionState
@@ -155,7 +218,6 @@ namespace Lunina.Core.States
         protected override string SceneName => SceneNames.MountOlympus;
         protected override MissionId Mission => MissionId.MountOlympus;
         protected override GameStateId NextState => GameStateId.Victory;
-        protected override int MusicTrack => 3;
         public override int Chapter => 5;
         public override string Title => "ОЛИМП";
         protected override float FadeInDuration => 1.5f;

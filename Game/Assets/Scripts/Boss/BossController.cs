@@ -68,6 +68,7 @@ namespace Lunina.Boss
         private BossAttack _currentAttack;
         private BossAttack _lastAttack;
         private int _phaseIndex = -1;
+        private SpriteRenderer _clockPanel;
         private Vector3 _bodyBaseScale = Vector3.one;
 
         public BossState State { get; private set; } = BossState.Intro;
@@ -201,11 +202,19 @@ namespace Lunina.Boss
             if (first) yield break; // phase 1 starts straight after the intro roar
 
             SetState(BossState.PhaseTransition);
+            if (_clockPanel == null)
+            {
+                _clockPanel = new GameObject("Clock panel").AddComponent<SpriteRenderer>();
+                _clockPanel.transform.position = new Vector3(-4f, 2.6f, 0);
+                _clockPanel.sortingOrder = -12;
+            }
+            _clockPanel.sprite = PixelArt.ClockPanel(index >= 2);
             AudioService.Instance?.Play(Sfx.BossPhase);
             Vfx.PostFxService.Pulse(new Color(0.9f, 0.1f, 0.05f), 0.9f, 1.5f);
             foreach (var r in tintRenderers ?? Array.Empty<SpriteRenderer>())
                 if (r != null) StartCoroutine(r.ColorTo(phase.Tint, 1.2f));
             yield return Roar(phase.Roar, 2f);
+            Lunina.Core.States.MissionState.Note(index == 1 ? "beat_clock" : "beat_lift");
             SetState(BossState.Idle);
         }
 
@@ -297,11 +306,11 @@ namespace Lunina.Boss
 
         private IEnumerator DeathRoutine()
         {
-            DialogueSystem.Say(new DialogueLine(bossName.ToUpperInvariant(), "...гора... всё... помнит...", 3f), priority: 6);
+            DialogueSystem.Say(new DialogueLine(bossName.ToUpperInvariant(), "Подожди… Твой телефон…", 3f), priority: 6);
             EventBus.Publish(new CameraShakeEvent { Amplitude = 0.7f, Duration = 3f });
 
             var root = transform;
-            var sinkTo = root.position + Vector3.down * 25f;
+            var sinkTo = root.position + Vector3.down * 2f;
             if (body != null) StartCoroutine(body.Shake(0.4f, 3f)); // shake the child, sink the root
             StartCoroutine(DeathExplosions(3.5f));
             yield return root.MoveTo(sinkTo, 3.5f, Ease.InQuad);

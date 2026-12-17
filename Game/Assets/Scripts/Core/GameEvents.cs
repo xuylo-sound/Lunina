@@ -2,7 +2,7 @@ using UnityEngine;
 
 namespace Lunina.Core
 {
-    public enum MissionId { BankHeist, Alleys, Dungeon, Stairs, MountOlympus }
+    public enum MissionId { BankHeist, Alleys, Dungeon, Stairs, MountOlympus, Courtyards, ServiceStreet, HiddenRoom, LowerArchive, LastShift }
 
     /// <summary>Raised when a mission's win condition is met (exit reached, boss killed...).</summary>
     public struct MissionCompletedEvent
@@ -25,6 +25,7 @@ namespace Lunina.Core
     /// <summary>A sound the player made; enemies within Radius may hear it.</summary>
     public struct NoiseEvent
     {
+        public bool IsLure, IsBark;
         public Vector2 Position;
         public float Radius;
     }

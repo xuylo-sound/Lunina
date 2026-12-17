@@ -5,7 +5,7 @@ namespace Lunina.Audio
 {
     /// <summary>
     /// Plays a random clip from a set at random intervals: the Keeper's and the boss's phrases (silence of
-    /// 4-7 s / 6-10 s after each one), the dungeon's "in hell" ambience (~15 s start to start). Never overlaps
+    /// 6-9 s / 8-12 s after each one), the dungeon's "in hell" ambience (~15 s start to start). Never overlaps
     /// itself. Uses scaled time, so it is silent while the game is paused.
     /// </summary>
     public sealed class RandomSoundEmitter : MonoBehaviour
@@ -25,6 +25,8 @@ namespace Lunina.Audio
         private int _lastIndex = -1;
 
         public AudioClip[] Clips => clips;
+        public AudioClip LastPlayed { get; private set; }
+        public event System.Action Played;
 
         public void Configure(AudioClip[] newClips, Vector2 interval, float newVolume, AudioSource target, bool silenceAfterClip = false,
             AudioCategory volumeGroup = AudioCategory.Voice)
@@ -49,7 +51,12 @@ namespace Lunina.Audio
             if (Time.time < _nextTime || source == null || clips == null || clips.Length == 0) return;
 
             var clip = PickClip();
-            if (clip != null) source.PlayOneShot(clip, volume * GameSettings.Volume(category));
+            if (clip != null)
+            {
+                source.PlayOneShot(clip, volume * GameSettings.Volume(category));
+                LastPlayed = clip;
+                Played?.Invoke();
+            }
 
             var gap = Random.Range(intervalRange.x, intervalRange.y);
             var length = clip != null ? clip.length : 0f;
@@ -59,7 +66,7 @@ namespace Lunina.Audio
         private AudioClip PickClip()
         {
             if (clips.Length == 1) return clips[0];
-            var index = Random.Range(0, clips.Length - 1);
+            var index = Random.Range(0, _lastIndex < 0 ? clips.Length : clips.Length - 1);
             if (_lastIndex >= 0 && index >= _lastIndex) index++;
             _lastIndex = index;
             return clips[index];
